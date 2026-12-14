@@ -1,0 +1,291 @@
+import json
+import logging
+import os
+import sys
+from pathlib import Path
+from typing import Any, Dict, List
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+ROOT_DIR = SCRIPT_DIR.parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+from calendar_utils import is_trading_day
+from data_sources import (
+    collect_all_sources,
+    fetch_finance_wires,
+    fetch_official_newspapers,
+    now_bjt,
+)
+from funnel_engine import (
+    LLMClient,
+    extract_macro_themes,
+    quant_hard_filter,
+    score_candidates_with_llm,
+)
+from lifecycle_tracker import update_lifecycle_and_backtest
+from market_regime import evaluate_market_regime
+from notify import send_webhook_notification
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+)
+logger = logging.getLogger("main")
+
+DATA_DIR = ROOT_DIR / "data"
+
+
+def load_json(path: Path, default: Any) -> Any:
+    if path.exists():
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception as exc:
+            logger.warning("读取 %s 失败，使用默认值: %s", path, exc)
+    return default
+
+
+def save_json(path: Path, payload: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+
+
+def ensure_curated_file() -> None:
+    curated_path = DATA_DIR / "curated.json"
+    if not curated_path.exists():
+        save_json(
+            curated_path,
+            {
+                "updated_at": now_bjt().strftime("%Y-%m-%d %H:%M:%S"),
+                "note": "此处存放你人工复核后推给朋友看的精选标的；推荐使用 python scripts/curate.py 管理。",
+                "items": [],
+            },
+        )
+
+
+def sync_curated_with_latest(
+    history_picks: List[Dict[str, Any]],
+    all_evaluated: List[Dict[str, Any]],
+) -> None:
+    """将最新追踪价格、涨跌幅和预警同步回 data/curated.json，避免精选页行情停滞。"""
+    curated_path = DATA_DIR / "curated.json"
+    curated = load_json(curated_path, {"updated_at": "", "note": "", "items": []})
+    items: List[Dict[str, Any]] = curated.get("items", [])
+    if not items:
+        return
+
+    latest_map: Dict[str, Dict[str, Any]] = {}
+    for src in all_evaluated:
+        latest_map[src["code"]] = src
+    for src in history_picks:
+        latest_map[src["code"]] = src
+
+    updated = False
+    for entry in items:
+        ref = latest_map.get(entry.get("code", ""))
+        if not ref:
+            continue
+        for field in (
+            "latest_price",
+            "qfq_entry_price",
+            "cum_return_pct",
+            "trading_days_elapsed",
+            "tracking_status",
+            "alerts",
+        ):
+            if field in ref:
+                entry[field] = ref[field]
+                updated = True
+
+    if updated:
+        curated["updated_at"] = now_bjt().strftime("%Y-%m-%d %H:%M:%S")
+        save_json(curated_path, curated)
+
+
+def run_holiday_evening_brief(config: Dict[str, Any]) -> None:
+    logger.info("进入非交易日晚间假期重磅舆情摘要模式...")
+    news_items: List[str] = []
+    degraded: List[Dict[str, str]] = []
+
+    for label, fn in (
+        ("官媒报纸", fetch_official_newspapers),
+        ("财经快讯", fetch_finance_wires),
+    ):
+        try:
+            res = fn(15)
+            news_items.extend([f"[{x['source']}] {x['title']}" for x in res[:20]])
+        except Exception as exc:
+            degraded.append({"id": label, "name": label, "error": str(exc)[:120]})
+
+    brief_summary = "今日为A股休市日，暂无重磅催化摘要。"
+    if news_items and os.getenv("LLM_API_KEY"):
+        try:
+            llm = LLMClient()
+            out = llm.call_json(
+                '你是A股休市日舆情简报助手。请提炼3条对下个交易日最具影响的政策或产业要闻，返回JSON: {"summary": "...", "watch_themes": ["方向1"]}',
+                "\n".join(news_items[:35]),
+            )
+            brief_summary = out.get("summary", brief_summary)
+        except Exception as exc:
+            logger.warning("假期简报 AI 总结失败: %s", exc)
+
+    status_path = DATA_DIR / "market_status.json"
+    prev_status = load_json(status_path, {})
+    prev_status.update(
+        {
+            "updated_at": now_bjt().strftime("%Y-%m-%d %H:%M:%S"),
+            "is_trading_day": False,
+            "holiday_brief": brief_summary,
+            "degraded_sources": degraded,
+        }
+    )
+    save_json(status_path, prev_status)
+    logger.info("假期简报已写入 %s", status_path)
+
+
+def merge_new_picks_into_history(
+    history_picks: List[Dict[str, Any]],
+    ambush_picks: List[Dict[str, Any]],
+) -> List[Dict[str, Any]]:
+    active_codes = {
+        p["code"]
+        for p in history_picks
+        if p.get("tracking_status") not in ("已结束观察",)
+    }
+    newly_added: List[Dict[str, Any]] = []
+    for pick in ambush_picks:
+        code = pick["code"]
+        if code in active_codes:
+            continue
+        record = dict(pick)
+        record["lock_date"] = now_bjt().strftime("%Y-%m-%d")
+        record["qfq_entry_price"] = pick["quant"]["latest_close"]
+        record["latest_price"] = pick["quant"]["latest_close"]
+        record["cum_return_pct"] = 0.0
+        record["trading_days_elapsed"] = 0
+        record["tracking_status"] = "正常跟踪中"
+        record["alerts"] = []
+        record["backtest_returns"] = {}
+        history_picks.insert(0, record)
+        active_codes.add(code)
+        newly_added.append(record)
+    return newly_added
+
+
+def main() -> None:
+    config = load_json(ROOT_DIR / "config.json", {})
+    if not config:
+        raise FileNotFoundError("未找到项目根目录的 config.json")
+
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    ensure_curated_file()
+
+    cal_cfg = config.get("trading_calendar", {})
+    force_run = os.getenv("FORCE_RUN", "0") == "1"
+    today_str = now_bjt().strftime("%Y-%m-%d")
+    if cal_cfg.get("check_cn_holidays", True) and not force_run and not is_trading_day(today_str):
+        bjt_hour = now_bjt().hour
+        brief_hour = int(cal_cfg.get("evening_brief_bjt_hour", 20))
+        if cal_cfg.get("non_trading_day_evening_brief_only", True) and bjt_hour >= brief_hour:
+            run_holiday_evening_brief(config)
+        else:
+            logger.info("%s 为A股非交易日（当前 %d 点），跳过行情拉取与回测。", today_str, bjt_hour)
+        return
+
+    logger.info("Step 1: 评估大盘天气灯与发布门槛...")
+    market_regime = evaluate_market_regime(config)
+    effective_score = int(market_regime["effective_publish_score"])
+    logger.info("大盘状态: %s | 生效门槛: %d", market_regime["label"], effective_score)
+
+    logger.info("Step 2: 执行 6 大信源单源容错抓取...")
+    sources_bundle = collect_all_sources(config)
+
+    logger.info("Step 3: 更新历史标的 15 日追踪与回测...")
+    prev_signals = load_json(DATA_DIR / "signals.json", {})
+    history_picks: List[Dict[str, Any]] = prev_signals.get("history_picks", [])
+    history_picks, active_tracking, backtest_summary, new_alerts = (
+        update_lifecycle_and_backtest(history_picks, sources_bundle, config)
+    )
+
+    logger.info("Step 4: 执行三段式漏斗引擎...")
+    llm = LLMClient()
+    themes = extract_macro_themes(llm, sources_bundle, config)
+    if themes:
+        candidates = quant_hard_filter(themes, config)
+        funnel_out = score_candidates_with_llm(
+            llm=llm,
+            candidates=candidates,
+            sources_bundle=sources_bundle,
+            config=config,
+            effective_publish_score=effective_score,
+        )
+    else:
+        funnel_out = {
+            "generated_at": now_bjt().strftime("%Y-%m-%d %H:%M:%S"),
+            "effective_publish_score": effective_score,
+            "ambush_picks": [],
+            "hot_alerts": [],
+            "all_evaluated": [],
+        }
+
+    newly_added_picks = merge_new_picks_into_history(
+        history_picks, funnel_out["ambush_picks"]
+    )
+    if newly_added_picks:
+        existing_active_codes = {x["code"] for x in active_tracking}
+        for item in newly_added_picks:
+            if item["code"] not in existing_active_codes:
+                active_tracking.insert(0, item)
+
+    sync_curated_with_latest(history_picks, funnel_out["all_evaluated"])
+
+    market_status_payload = {
+        **market_regime,
+        "updated_at": now_bjt().strftime("%Y-%m-%d %H:%M:%S"),
+        "is_trading_day": True,
+        "holiday_brief": "",
+        "degraded_sources": sources_bundle.get("degraded_sources", []),
+        "source_counts": {k: len(v) for k, v in sources_bundle.get("sources", {}).items()},
+        "watchlist_share_url": config.get("profile", {}).get("watchlist_share_url", ""),
+    }
+    signals_payload = {
+        "updated_at": now_bjt().strftime("%Y-%m-%d %H:%M:%S"),
+        "effective_publish_score": effective_score,
+        "themes": themes,
+        "ambush_picks": funnel_out["ambush_picks"],
+        "hot_alerts": funnel_out["hot_alerts"],
+        "all_evaluated": funnel_out["all_evaluated"],
+        "history_picks": history_picks[:200],
+    }
+    tracking_payload = {
+        "updated_at": now_bjt().strftime("%Y-%m-%d %H:%M:%S"),
+        "track_trading_days": config.get("lifecycle_tracking", {}).get("track_trading_days", 15),
+        "active_count": len(active_tracking),
+        "alert_count": sum(1 for x in active_tracking if x.get("alerts")),
+        "items": active_tracking,
+    }
+
+    save_json(DATA_DIR / "market_status.json", market_status_payload)
+    save_json(DATA_DIR / "signals.json", signals_payload)
+    save_json(DATA_DIR / "tracking.json", tracking_payload)
+    save_json(DATA_DIR / "backtest.json", backtest_summary)
+
+    logger.info("Step 5: 检查并执行 Webhook 主动推送...")
+    send_webhook_notification(
+        config=config,
+        market_status=market_status_payload,
+        new_picks=newly_added_picks,
+        new_alerts=new_alerts,
+    )
+    logger.info(
+        "全部流程完成：新入池 %d 只，活跃追踪 %d 只，本次新预警 %d 条。",
+        len(newly_added_picks),
+        len(active_tracking),
+        len(new_alerts),
+    )
+
+
+if __name__ == "__main__":
+    main()

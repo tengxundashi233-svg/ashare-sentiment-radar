@@ -1,0 +1,5 @@
+{
+  "updated_at": "--",
+  "note": "此处存放人工复核后推给朋友看的精选标的；推荐使用 python scripts/curate.py add <代码> <备注> 管理。",
+  "items": []
+}

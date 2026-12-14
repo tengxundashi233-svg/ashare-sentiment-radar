@@ -1,0 +1,66 @@
+name: A-Share Sentiment Radar Auto Update
+
+on:
+  schedule:
+    # 北京时间交易日 08:20 / 16:00 / 21:00（UTC + 8）
+    - cron: "20 0 * * 1-5"
+    - cron: "0 8 * * 1-5"
+    - cron: "0 13 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      force_run:
+        description: "强制运行（设为1可在非交易日跳过休市拦截）"
+        required: false
+        default: "0"
+      force_push:
+        description: "强制测试 Webhook 推送（设为1忽略推送时段限制）"
+        required: false
+        default: "0"
+
+permissions:
+  contents: write
+
+jobs:
+  run-pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Sentiment Funnel & Tracker
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL }}
+          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+          DASHBOARD_URL: ${{ secrets.DASHBOARD_URL }}
+          VERTICAL_RSS_URLS: ${{ secrets.VERTICAL_RSS_URLS }}
+          HOTSEARCH_API_BASE: ${{ secrets.HOTSEARCH_API_BASE }}
+          FORCE_RUN: ${{ github.event.inputs.force_run || '0' }}
+          FORCE_PUSH: ${{ github.event.inputs.force_push || '0' }}
+        run: python scripts/main.py
+
+      - name: Commit & Push Updated Data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/*.json
+          if git diff --staged --quiet; then
+            echo "数据文件无变化，跳过提交。"
+          else
+            git commit -m "chore(data): auto update $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git push
+          fi

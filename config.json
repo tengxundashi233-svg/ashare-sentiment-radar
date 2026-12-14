@@ -1,0 +1,151 @@
+{
+  "profile": {
+    "broker": "山西证券（汇通启富）",
+    "allowed_boards": [
+      "main",
+      "chinext",
+      "star",
+      "bse"
+    ],
+    "holding_period_days": [
+      5,
+      10
+    ],
+    "max_stop_loss_pct": 5.0,
+    "reference_stop_loss_pct": 4.5,
+    "reference_take_profit_pct": 12.0,
+    "low_buy_band_pct": [
+      -1.5,
+      1.0
+    ],
+    "watchlist_share_url": "https://docs.qq.com/sheet/替换为你的共享自选表链接"
+  },
+  "trading_calendar": {
+    "check_cn_holidays": true,
+    "non_trading_day_evening_brief_only": true,
+    "evening_brief_bjt_hour": 20
+  },
+  "market_regime_switch": {
+    "enabled": true,
+    "benchmarks": [
+      "000300",
+      "000852"
+    ],
+    "ma_window": 20,
+    "min_market_turnover_billion_cny": 800,
+    "normal_publish_score": 75,
+    "weak_market_publish_score": 85
+  },
+  "funnel_settings": {
+    "stage1_max_themes": 5,
+    "stage2_max_candidates_per_theme": 4,
+    "stage2_total_candidates_cap": 15,
+    "stage3_max_daily_picks": 5
+  },
+  "hard_filters": {
+    "exclude_st": true,
+    "exclude_suspended": true,
+    "min_avg_turnover_20d_cny": 150000000,
+    "max_return_5d_pct": 10.0,
+    "max_return_20d_pct": 25.0,
+    "max_avg_amplitude_5d_pct": {
+      "main": 7.0,
+      "high_beta_boards": 8.0
+    }
+  },
+  "scoring_rules": {
+    "weights": {
+      "policy_authority": 40,
+      "industry_catalyst": 30,
+      "vertical_media": 20,
+      "price_position": 10,
+      "crowding_penalty_max": -35
+    },
+    "max_crowding_penalty_for_ambush": -10,
+    "hot_alert_trigger_penalty": -15
+  },
+  "lifecycle_tracking": {
+    "track_trading_days": 15,
+    "backtest_checkpoints": [
+      1,
+      5,
+      10
+    ],
+    "exit_triggers": {
+      "stop_loss_pct": -4.5,
+      "take_profit_pct": 12.0,
+      "popularity_rank_top_n": 10,
+      "negative_keywords": [
+        "减持",
+        "问询函",
+        "立案",
+        "警示函",
+        "业绩预亏",
+        "退市风险"
+      ]
+    }
+  },
+  "sources_fault_tolerance": {
+    "request_timeout_sec": 15,
+    "max_retries": 2,
+    "continue_on_source_failure": true,
+    "sources": [
+      {
+        "id": "official_newspapers",
+        "name": "官媒报纸（人民日报/环球时报）",
+        "layer": "authority",
+        "required": false
+      },
+      {
+        "id": "finance_wires",
+        "name": "财经快讯（财联社/东财电报）",
+        "layer": "industry",
+        "required": true
+      },
+      {
+        "id": "announcements",
+        "name": "上市公司公告与互动易",
+        "layer": "industry",
+        "required": false
+      },
+      {
+        "id": "vertical_kols",
+        "name": "头部财经自媒体与公众号",
+        "layer": "vertical",
+        "required": false
+      },
+      {
+        "id": "stock_popularity",
+        "name": "雪球/东财人气热股榜",
+        "layer": "crowding",
+        "required": false
+      },
+      {
+        "id": "social_hotsearch",
+        "name": "微博/抖音/小红书热搜",
+        "layer": "crowding",
+        "required": false
+      }
+    ]
+  },
+  "webhook_push": {
+    "enabled": true,
+    "channels": [
+      "wecom",
+      "feishu"
+    ],
+    "push_only_when_actionable": true,
+    "push_bjt_hours": [
+      8,
+      9,
+      21,
+      22
+    ],
+    "dashboard_url": "https://你的看板域名.netlify.app"
+  },
+  "schedule_utc_cron": [
+    "20 0 * * 1-5",
+    "0 8 * * 1-5",
+    "0 13 * * 1-5"
+  ]
+}

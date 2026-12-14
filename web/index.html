@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>A股舆情低位波段雷达 · 山西证券参考看板</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: #f3f5f8;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .up-color { color: #dc2626; }
+    .down-color { color: #16a34a; }
+    .flat-color { color: #64748b; }
+    details summary::-webkit-details-marker { display: none; }
+    .toast-enter { animation: fadeSlideUp 0.25s ease-out; }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+  </style>
+</head>
+<body class="pb-24 text-slate-800">
+  <div class="max-w-xl mx-auto px-3 pt-3">
+    <header class="flex items-center justify-between mb-3">
+      <div>
+        <h1 class="text-lg font-bold text-slate-900 tracking-tight">A股舆情波段雷达</h1>
+        <p class="text-xs text-slate-500 mt-0.5">
+          更新于 <span id="updated-at">--</span>
+        </p>
+      </div>
+      <button id="source-health-btn" onclick="toggleHealthModal()" class="text-xs px-2.5 py-1 rounded-full font-medium bg-emerald-100 text-emerald-700 border border-emerald-200">
+        信源正常
+      </button>
+    </header>
+
+    <section id="regime-banner" class="rounded-xl p-3 mb-3 border bg-white shadow-sm">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span id="regime-dot" class="w-3 h-3 rounded-full bg-slate-300 inline-block"></span>
+          <span id="regime-label" class="font-semibold text-sm">正在加载大盘状态...</span>
+        </div>
+        <span id="regime-threshold" class="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">
+          门槛 -- 分
+        </span>
+      </div>
+      <div id="regime-indices" class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600 mt-2"></div>
+      <p id="regime-advice" class="text-xs text-slate-500 mt-1.5"></p>
+      <div id="holiday-brief-box" class="hidden mt-2 p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900"></div>
+    </section>
+
+    <div class="text-[11px] leading-relaxed text-slate-500 bg-slate-100/90 border border-slate-200/80 rounded-lg px-2.5 py-1.5 mb-3">
+      仅作公开舆情与量化数据研究记录，不构成投资建议；请结合山西证券（汇通启富）止损与条件单工具独立决策，盈亏自负。
+    </div>
+
+    <section class="grid grid-cols-2 gap-2.5 mb-4">
+      <div class="bg-white rounded-xl p-3 shadow-sm border border-slate-100">
+        <div class="text-xs text-slate-500">当前活跃潜伏</div>
+        <div class="mt-1 flex items-baseline gap-1">
+          <span id="kpi-ambush" class="text-2xl font-bold text-slate-900">--</span>
+          <span class="text-xs text-slate-400">只</span>
+        </div>
+      </div>
+      <div class="bg-white rounded-xl p-3 shadow-sm border border-slate-100">
+        <div class="text-xs text-slate-500">15日追踪预警</div>
+        <div class="mt-1 flex items-baseline gap-1">
+          <span id="kpi-alerts" class="text-2xl font-bold text-rose-600">--</span>
+          <span class="text-xs text-slate-400">只</span>
+        </div>
+      </div>
+      <div class="bg-white rounded-xl p-3 shadow-sm border border-slate-100">
+        <div class="text-xs text-slate-500">AI历史 T+5 胜率</div>
+        <div class="mt-1 flex items-baseline gap-1">
+          <span id="kpi-t5-win" class="text-2xl font-bold text-slate-900">--</span>
+          <span id="kpi-t5-samples" class="text-[11px] text-slate-400"></span>
+        </div>
+      </div>
+      <div class="bg-white rounded-xl p-3 shadow-sm border border-slate-100">
+        <div class="text-xs text-slate-500">T+10 平均收益</div>
+        <div class="mt-1 flex items-baseline gap-1">
+          <span id="kpi-t10-ret" class="text-2xl font-bold text-slate-900">--</span>
+          <span id="kpi-t10-samples" class="text-[11px] text-slate-400"></span>
+        </div>
+      </div>
+    </section>
+
+    <nav class="grid grid-cols-3 gap-1.5 bg-slate-200/70 p-1 rounded-xl mb-3 text-xs font-medium">
+      <button onclick="switchTab('radar')" id="tab-radar" class="py-2 rounded-lg bg-white text-slate-900 shadow-sm">
+        AI舆情雷达
+      </button>
+      <button onclick="switchTab('tracking')" id="tab-tracking" class="py-2 rounded-lg text-slate-600">
+        15日追踪
+      </button>
+      <button onclick="switchTab('curated')" id="tab-curated" class="py-2 rounded-lg text-slate-600">
+        人工精选
+      </button>
+    </nav>
+
+    <div id="radar-filters" class="flex items-center gap-2 mb-3 overflow-x-auto pb-0.5 text-xs">
+      <button onclick="setRadarFilter('all')" id="flt-all" class="px-3 py-1 rounded-full bg-slate-900 text-white shrink-0">全部评估</button>
+      <button onclick="setRadarFilter('ambush')" id="flt-ambush" class="px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200 shrink-0">🟢 潜伏看多</button>
+      <button onclick="setRadarFilter('hot')" id="flt-hot" class="px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200 shrink-0">🔴 过热预警</button>
+    </div>
+
+    <main id="cards-container" class="space-y-3"></main>
+  </div>
+
+  <div class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 py-2.5 px-3 z-30">
+    <div class="max-w-xl mx-auto flex items-center justify-between gap-3">
+      <div class="text-[11px] text-slate-500 leading-tight">
+        点击代码自动复制，可直接切回<strong class="text-slate-700">汇通启富</strong>粘贴加自选
+      </div>
+      <a id="watchlist-link" href="#watchlist-placeholder" target="_blank" rel="noopener" class="shrink-0 px-3.5 py-2 rounded-lg bg-blue-600 text-white text-xs font-medium active:bg-blue-700">
+        共享自选池 →
+      </a>
+    </div>
+  </div>
+
+  <div id="health-modal" class="hidden fixed inset-0 bg-black/40 z-40 flex items-center justify-center p-4" onclick="toggleHealthModal()">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-4 shadow-xl" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="font-bold text-sm text-slate-900">6 大信源最近一次抓取状态</h3>
+        <button onclick="toggleHealthModal()" class="text-slate-400 text-lg leading-none">&times;</button>
+      </div>
+      <div id="health-modal-body" class="text-xs space-y-2 text-slate-600"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white text-xs px-4 py-2 rounded-full shadow-lg z-50 whitespace-nowrap"></div>
+
+  <script>
+    const DEFAULT_WATCHLIST_URL = "https://docs.qq.com/sheet/替换为你的共享自选表链接";
+
+    const state = {
+      activeTab: "radar",
+      radarFilter: "all",
+      market: {},
+      signals: {},
+      tracking: {},
+      backtest: {},
+      curated: {}
+    };
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function pctClass(val) {
+      if (typeof val !== "number" || Number.isNaN(val)) return "flat-color";
+      if (val > 0) return "up-color";
+      if (val < 0) return "down-color";
+      return "flat-color";
+    }
+
+    function fmtPct(val) {
+      if (typeof val !== "number" || Number.isNaN(val)) return "--";
+      return (val > 0 ? "+" : "") + val.toFixed(2) + "%";
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      el.classList.add("toast-enter");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2200);
+    }
+
+    async function copyCode(code, name) {
+      try {
+        await navigator.clipboard.writeText(code);
+        showToast(`代码 ${code}（${name}）已复制，可切回汇通启富粘贴`);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = code;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(`代码 ${code} 已复制，可切回汇通启富粘贴`);
+      }
+    }
+
+    function toggleHealthModal() {
+      document.getElementById("health-modal").classList.toggle("hidden");
+    }
+
+    async function fetchDataFile(filename) {
+      const candidates = [`./data/${filename}`, `../data/${filename}`];
+      const ts = Date.now();
+      for (const url of candidates) {
+        try {
+          const resp = await fetch(`${url}?t=${ts}`);
+          if (resp.ok) return await resp.json();
+        } catch (_) {}
+      }
+      return {};
+    }
+
+    function renderHeaderAndKPIs() {
+      const m = state.market || {};
+      const t = state.tracking || {};
+      const b = state.backtest || {};
+
+      document.getElementById("updated-at").textContent = m.updated_at || state.signals.updated_at || "--";
+
+      const wLink = document.getElementById("watchlist-link");
+      wLink.href = m.watchlist_share_url || DEFAULT_WATCHLIST_URL;
+
+      const light = m.light || "yellow";
+      const dotColors = { green: "bg-emerald-500", yellow: "bg-amber-400", red: "bg-rose-500" };
+      const borderColors = {
+        green: "border-emerald-200 bg-emerald-50/30",
+        yellow: "border-amber-200 bg-amber-50/30",
+        red: "border-rose-200 bg-rose-50/40"
+      };
+      const banner = document.getElementById("regime-banner");
+      banner.className = `rounded-xl p-3 mb-3 border shadow-sm ${borderColors[light] || "bg-white border-slate-200"}`;
+      document.getElementById("regime-dot").className = `w-3 h-3 rounded-full inline-block ${dotColors[light] || "bg-slate-400"}`;
+      document.getElementById("regime-label").textContent = m.label || "等待首次数据更新";
+      document.getElementById("regime-threshold").textContent = `门槛 ${m.effective_publish_score ?? "--"} 分`;
+      document.getElementById("regime-advice").textContent = m.advice || "";
+
+      const idxParts = (m.benchmarks || []).map(x => {
+        if (x.status === "unavailable") return `<span>${esc(x.name)}: --</span>`;
+        const flag = x.above_ma20 ? "站上MA20" : "破MA20";
+        return `<span>${esc(x.name)} <strong>${x.close}</strong> (${flag})</span>`;
+      });
+      if (m.market_turnover_yi_cny) {
+        idxParts.push(`<span>两市成交 <strong>${m.market_turnover_yi_cny}亿</strong></span>`);
+      }
+      document.getElementById("regime-indices").innerHTML = idxParts.join("");
+
+      const hBox = document.getElementById("holiday-brief-box");
+      if (m.holiday_brief) {
+        hBox.classList.remove("hidden");
+        hBox.innerHTML = `<strong>休市日重磅舆情简报：</strong>${esc(m.holiday_brief)}`;
+      } else {
+        hBox.classList.add("hidden");
+      }
+
+      const degraded = m.degraded_sources || [];
+      const hBtn = document.getElementById("source-health-btn");
+      if (degraded.length > 0) {
+        hBtn.textContent = `部分信源暂缺 (${degraded.length})`;
+        hBtn.className = "text-xs px-2.5 py-1 rounded-full font-medium bg-amber-100 text-amber-800 border border-amber-300";
+      } else {
+        hBtn.textContent = "6大信源正常";
+        hBtn.className = "text-xs px-2.5 py-1 rounded-full font-medium bg-emerald-100 text-emerald-700 border border-emerald-200";
+      }
+      const counts = m.source_counts || {};
+      const bodyLines = [];
+      Object.entries(counts).forEach(([k, v]) => {
+        bodyLines.push(`<div class="flex justify-between"><span>${esc(k)}</span><span class="font-medium">${v} 条</span></div>`);
+      });
+      if (degraded.length > 0) {
+        bodyLines.push(`<div class="mt-2 pt-2 border-t border-slate-200 text-amber-700 font-medium">降级隔离信源：</div>`);
+        degraded.forEach(d => {
+          bodyLines.push(`<div class="text-amber-700">• ${esc(d.name)}：${esc(d.error)}</div>`);
+        });
+      }
+      document.getElementById("health-modal-body").innerHTML = bodyLines.join("") || "暂无抓取日志。";
+
+      const ambushCount = (state.signals.ambush_picks || []).length;
+      document.getElementById("kpi-ambush").textContent = ambushCount;
+      document.getElementById("kpi-alerts").textContent = t.alert_count ?? 0;
+
+      const cp5 = b.checkpoints?.["T+5"] || {};
+      const cp10 = b.checkpoints?.["T+10"] || {};
+      document.getElementById("kpi-t5-win").textContent = cp5.win_rate_pct != null ? `${cp5.win_rate_pct}%` : "--";
+      document.getElementById("kpi-t5-samples").textContent = cp5.samples ? `(${cp5.samples}样本)` : "";
+
+      const t10El = document.getElementById("kpi-t10-ret");
+      t10El.textContent = cp10.avg_return_pct != null ? fmtPct(cp10.avg_return_pct) : "--";
+      t10El.className = `text-2xl font-bold ${pctClass(cp10.avg_return_pct)}`;
+      document.getElementById("kpi-t10-samples").textContent = cp10.samples ? `(${cp10.samples}样本)` : "";
+    }
+
+    function renderSignalCard(item, mode = "radar") {
+      const sb = item.score_breakdown || {};
+      const q = item.quant || {};
+      const refs = item.order_refs || {};
+      const ev = item.evidence_layers || {};
+      const alerts = item.alerts || [];
+      const hasDanger = alerts.some(a => a.level === "danger");
+      const hasWarn = alerts.length > 0 && !hasDanger;
+
+      const cardBorder = hasDanger
+        ? "border-rose-400 ring-1 ring-rose-200"
+        : hasWarn
+        ? "border-amber-400 ring-1 ring-amber-200"
+        : item.signal === "过热预警"
+        ? "border-rose-200"
+        : "border-slate-200/80";
+
+      const stageBadgeMap = {
+        "潜伏期": "bg-emerald-100 text-emerald-800",
+        "发酵期": "bg-blue-100 text-blue-800",
+        "高潮期": "bg-rose-100 text-rose-800"
+      };
+      const signalBadgeMap = {
+        "潜伏看多": "bg-emerald-600 text-white",
+        "发酵跟踪": "bg-blue-600 text-white",
+        "过热预警": "bg-rose-600 text-white",
+        "观望过滤": "bg-slate-400 text-white"
+      };
+
+      const entryPrice = item.qfq_entry_price ?? q.latest_close ?? "--";
+      const latestPrice = item.latest_price ?? q.latest_close ?? "--";
+      const useTrackedRet = (mode === "tracking" || mode === "curated") && typeof item.cum_return_pct === "number";
+      const cumRet = useTrackedRet ? item.cum_return_pct : q.return_5d_pct;
+      const retLabel = useTrackedRet ? "追踪涨跌" : "近5日涨跌";
+      const buyRange = refs.low_buy_range ? `${refs.low_buy_range[0]} ~ ${refs.low_buy_range[1]}` : "--";
+
+      const alertsHtml = alerts.length
+        ? `<div class="mt-2.5 space-y-1.5">
+            ${alerts.map(a => `
+              <div class="text-xs px-2.5 py-1.5 rounded-lg ${a.level === "danger" ? "bg-rose-50 text-rose-800 border border-rose-200" : "bg-amber-50 text-amber-900 border border-amber-200"}">
+                <strong>${a.level === "danger" ? "🔴 撤退预警" : "🟠 兑现提醒"}：</strong>${esc(a.message)}
+              </div>`).join("")}
+          </div>`
+        : "";
+
+      const linksHtml = (item.evidence_links || []).length
+        ? `<div class="pt-1.5 border-t border-slate-100 flex flex-wrap gap-2">
+            ${item.evidence_links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener" class="text-[11px] text-blue-600 underline truncate max-w-[220px]">${esc(l.title || "查看原文")}</a>`).join("")}
+          </div>`
+        : "";
+
+      const manualNoteHtml = item.manual_note
+        ? `<div class="mt-2 p-2 rounded-lg bg-indigo-50 border border-indigo-100 text-xs text-indigo-900"><strong>人工复核备注：</strong>${esc(item.manual_note)}</div>`
+        : "";
+
+      return `
+        <article class="bg-white rounded-2xl p-3.5 shadow-sm border ${cardBorder}">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <h2 class="text-base font-bold text-slate-900">${esc(item.name)}</h2>
+                <button onclick="copyCode('${esc(item.code)}','${esc(item.name)}')" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 active:bg-blue-100 text-xs font-mono text-slate-700 border border-slate-200">
+                  ${esc(item.code)} 📋
+                </button>
+                <span class="text-[11px] px-2 py-0.5 rounded-full font-medium ${stageBadgeMap[item.stage] || "bg-slate-100 text-slate-600"}">
+                  ${esc(item.stage || "--")}
+                </span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-1">
+                ${esc(item.theme_name || "")} · ${esc(item.matched_board || "")}
+                ${mode === "tracking" ? ` · <strong class="text-slate-700">T+${item.trading_days_elapsed ?? 0}/${state.tracking.track_trading_days || 15}</strong>` : ""}
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="inline-block text-xs px-2 py-0.5 rounded-md font-semibold ${signalBadgeMap[item.signal] || "bg-slate-500 text-white"}">
+                ${esc(item.signal || "--")}
+              </span>
+              <div class="text-xs font-bold text-slate-800 mt-1">${sb.total_score ?? "--"} 分</div>
+            </div>
+          </div>
+
+          <p class="text-xs text-slate-700 mt-2.5 leading-relaxed font-medium">
+            ${esc(item.one_line_verdict || "")}
+          </p>
+
+          ${manualNoteHtml}
+          ${alertsHtml}
+
+          <div class="grid grid-cols-4 gap-1.5 mt-3 bg-slate-50 rounded-xl p-2 text-center border border-slate-100">
+            <div>
+              <div class="text-[10px] text-slate-400">锁定日期</div>
+              <div class="text-xs font-medium text-slate-700 mt-0.5">${esc((item.lock_date || item.locked_at || "--").slice(5, 10))}</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-400">基准价</div>
+              <div class="text-xs font-medium text-slate-700 mt-0.5">${entryPrice}</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-400">最新价</div>
+              <div class="text-xs font-semibold text-slate-900 mt-0.5">${latestPrice}</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-400">${retLabel}</div>
+              <div class="text-xs font-bold mt-0.5 ${pctClass(cumRet)}">${fmtPct(cumRet)}</div>
+            </div>
+          </div>
+
+          <div class="mt-2.5 rounded-xl bg-blue-50/60 border border-blue-100 p-2.5">
+            <div class="text-[11px] font-semibold text-blue-900 mb-1.5">山西证券（汇通启富）条件单参考位</div>
+            <div class="grid grid-cols-3 gap-1.5 text-center">
+              <div class="bg-white rounded-lg py-1.5 px-1 border border-blue-100/80">
+                <div class="text-[10px] text-slate-400">低吸区间</div>
+                <div class="text-[11px] font-semibold text-slate-800 mt-0.5">${buyRange}</div>
+              </div>
+              <div class="bg-white rounded-lg py-1.5 px-1 border border-emerald-200/80">
+                <div class="text-[10px] text-emerald-700">硬止损 (-4.5%)</div>
+                <div class="text-[11px] font-bold text-emerald-700 mt-0.5">${refs.hard_stop_loss ?? "--"}</div>
+              </div>
+              <div class="bg-white rounded-lg py-1.5 px-1 border border-rose-200/80">
+                <div class="text-[10px] text-rose-700">止盈提示 (+12%)</div>
+                <div class="text-[11px] font-bold text-rose-600 mt-0.5">${refs.take_profit_ref ?? "--"}</div>
+              </div>
+            </div>
+          </div>
+
+          <details class="mt-2.5 group">
+            <summary class="text-xs text-blue-600 font-medium cursor-pointer flex items-center justify-between py-1 select-none">
+              <span>展开三层舆情证据与逻辑证伪条件</span>
+              <span class="text-[11px] text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+            </summary>
+            <div class="mt-2 pt-2 border-t border-slate-100 space-y-2 text-xs text-slate-600 leading-relaxed">
+              <div class="flex flex-wrap gap-1.5 text-[11px]">
+                <span class="px-2 py-0.5 rounded bg-slate-100">官媒 ${sb.policy_authority ?? 0}/40</span>
+                <span class="px-2 py-0.5 rounded bg-slate-100">产业 ${sb.industry_catalyst ?? 0}/30</span>
+                <span class="px-2 py-0.5 rounded bg-slate-100">自媒体 ${sb.vertical_media ?? 0}/20</span>
+                <span class="px-2 py-0.5 rounded bg-slate-100">量价 ${sb.price_position ?? 0}/10</span>
+                <span class="px-2 py-0.5 rounded ${sb.crowding_penalty < 0 ? "bg-rose-100 text-rose-700" : "bg-slate-100"}">拥挤扣分 ${sb.crowding_penalty ?? 0}</span>
+              </div>
+              <div><strong class="text-slate-800">1. 权威定调：</strong>${esc(ev.authority || "暂无")}</div>
+              <div><strong class="text-slate-800">2. 产业验证：</strong>${esc(ev.industry || "暂无")}</div>
+              <div><strong class="text-slate-800">3. 传播拥挤：</strong>${esc(ev.sentiment || "暂无")}</div>
+              <div class="p-2 rounded-lg bg-rose-50/70 border border-rose-100 text-rose-900">
+                <strong>逻辑证伪/撤退条件：</strong>${esc(item.invalidation_condition || "跌破硬止损参考位无条件离场")}
+              </div>
+              <div class="text-[11px] text-slate-500">
+                <strong>最大单一风险：</strong>${esc(item.risk_warning || "市场系统性回撤风险")}
+              </div>
+              ${linksHtml}
+            </div>
+          </details>
+        </article>
+      `;
+    }
+
+    function renderList() {
+      const container = document.getElementById("cards-container");
+      const filterBar = document.getElementById("radar-filters");
+      filterBar.classList.toggle("hidden", state.activeTab !== "radar");
+
+      let list = [];
+      const mode = state.activeTab;
+
+      if (state.activeTab === "radar") {
+        const all = state.signals.all_evaluated || [];
+        if (state.radarFilter === "ambush") {
+          list = state.signals.ambush_picks || [];
+        } else if (state.radarFilter === "hot") {
+          list = state.signals.hot_alerts || [];
+        } else {
+          list = all;
+        }
+      } else if (state.activeTab === "tracking") {
+        list = state.tracking.items || [];
+      } else if (state.activeTab === "curated") {
+        list = state.curated.items || [];
+      }
+
+      if (!list.length) {
+        const emptyHints = {
+          radar: "当前筛选条件下暂无符合大盘门槛的标的（宁缺毋滥，等待下一次定时扫描）。",
+          tracking: "15个交易日观察池中暂无活跃标的，首次触发潜伏看多后将自动纳入追踪。",
+          curated: "人工复核精选池暂为空。运行 python scripts/curate.py add <代码> <备注> 即可推送到此处。"
+        };
+        container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-xs text-slate-500 border border-dashed border-slate-300">${emptyHints[state.activeTab]}</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(item => renderSignalCard(item, mode)).join("");
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ["radar", "tracking", "curated"].forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        btn.className = t === tab
+          ? "py-2 rounded-lg bg-white text-slate-900 shadow-sm"
+          : "py-2 rounded-lg text-slate-600";
+      });
+      renderList();
+    }
+
+    function setRadarFilter(flt) {
+      state.radarFilter = flt;
+      ["all", "ambush", "hot"].forEach(f => {
+        const btn = document.getElementById(`flt-${f}`);
+        btn.className = f === flt
+          ? "px-3 py-1 rounded-full bg-slate-900 text-white shrink-0"
+          : "px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200 shrink-0";
+      });
+      renderList();
+    }
+
+    async function bootstrap() {
+      const [market, signals, tracking, backtest, curated] = await Promise.all([
+        fetchDataFile("market_status.json"),
+        fetchDataFile("signals.json"),
+        fetchDataFile("tracking.json"),
+        fetchDataFile("backtest.json"),
+        fetchDataFile("curated.json")
+      ]);
+      state.market = market;
+      state.signals = signals;
+      state.tracking = tracking;
+      state.backtest = backtest;
+      state.curated = curated;
+
+      renderHeaderAndKPIs();
+      renderList();
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>

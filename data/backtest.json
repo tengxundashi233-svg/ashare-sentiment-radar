@@ -1,0 +1,21 @@
+{
+  "updated_at": "--",
+  "total_history_picks": 0,
+  "checkpoints": {
+    "T+1": {
+      "samples": 0,
+      "win_rate_pct": null,
+      "avg_return_pct": null
+    },
+    "T+5": {
+      "samples": 0,
+      "win_rate_pct": null,
+      "avg_return_pct": null
+    },
+    "T+10": {
+      "samples": 0,
+      "win_rate_pct": null,
+      "avg_return_pct": null
+    }
+  }
+}

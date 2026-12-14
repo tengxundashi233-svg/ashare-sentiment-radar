@@ -1,0 +1,15 @@
+{
+  "light": "yellow",
+  "label": "等待首次定时任务运行",
+  "effective_publish_score": 75,
+  "benchmarks": [],
+  "market_turnover_billion_cny": null,
+  "market_turnover_yi_cny": null,
+  "advice": "系统初始化完成，请在 GitHub Actions 手动触发一次或等待下个交易日自动更新。",
+  "updated_at": "--",
+  "is_trading_day": true,
+  "holiday_brief": "",
+  "degraded_sources": [],
+  "source_counts": {},
+  "watchlist_share_url": "https://docs.qq.com/sheet/替换为你的共享自选表链接"
+}

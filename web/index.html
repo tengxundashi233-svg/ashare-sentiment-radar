@@ -309,6 +309,38 @@
     .alert-danger { background: rgba(244, 63, 94, 0.14); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.4); }
     .alert-warn { background: rgba(245, 158, 11, 0.14); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.4); }
 
+    /* Mini 20-day SVG Sparkline inside each card */
+    .spark-box {
+      margin-top: 10px; padding: 8px 10px 6px; border-radius: 10px;
+      background: rgba(5, 10, 20, 0.72); border: 1px solid rgba(56, 189, 248, 0.14);
+    }
+    .spark-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 10px; color: var(--text-dim); margin-bottom: 4px; font-family: var(--mono);
+    }
+    .spark-svg { width: 100%; height: 54px; display: block; overflow: visible; }
+
+    /* Pagination & Back-to-top */
+    .load-more-btn {
+      width: 100%; margin-top: 10px; padding: 11px; border-radius: 12px;
+      background: rgba(14, 27, 50, 0.9); color: #7dd3fc; font-size: 12px; font-weight: 600;
+      border: 1px solid rgba(56, 189, 248, 0.32); text-align: center;
+    }
+    .load-more-btn:active { background: rgba(56, 189, 248, 0.2); }
+    .signal-guide {
+      font-size: 10.5px; color: var(--text-dim); margin-bottom: 10px;
+      padding: 6px 10px; border-radius: 8px;
+      background: rgba(13, 22, 40, 0.75); border: 1px solid rgba(56, 189, 248, 0.14);
+      display: flex; flex-wrap: wrap; gap: 4px 10px;
+    }
+    .back-top-btn {
+      position: fixed; right: 14px; bottom: 72px; z-index: 35;
+      width: 40px; height: 40px; border-radius: 999px;
+      background: rgba(14, 27, 50, 0.92); color: #38bdf8; font-size: 16px; font-weight: 700;
+      border: 1px solid var(--border-bright); box-shadow: 0 4px 16px rgba(0,0,0,0.45);
+      display: flex; align-items: center; justify-content: center;
+    }
+
     /* Mini 5-factor score meter on every card */
     .factor-strip {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px;
@@ -628,10 +660,18 @@
         <button onclick="setRadarFilter('ambush')" id="flt-ambush" class="flt-btn">🟢 潜伏看多</button>
         <button onclick="setRadarFilter('hot')" id="flt-hot" class="flt-btn">🔴 过热预警</button>
       </div>
+      <div class="signal-guide">
+        <span><strong style="color:#34d399">潜伏看多</strong> 达门槛低位机会</span>
+        <span><strong style="color:#7dd3fc">发酵跟踪</strong> 有催化待放量确认</span>
+        <span><strong style="color:#fb7185">过热预警</strong> 人气拥挤/爆炒防追高</span>
+      </div>
     </div>
 
     <main id="cards-container" class="cards"></main>
+    <button id="load-more-btn" onclick="loadMoreCards()" class="load-more-btn hidden"></button>
   </div>
+
+  <button id="back-top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" class="back-top-btn hidden" title="回到顶部">↑</button>
 
   <div class="footer-bar">
     <div class="footer-inner">
@@ -732,6 +772,7 @@
       sortBy: "score",
       vizThemeFilter: "",
       vizTierFilter: "",
+      pageLimit: 30,
       market: {},
       signals: {},
       tracking: {},
@@ -1249,6 +1290,40 @@
       renderList();
     }
 
+    function renderSparklineHtml(q, code) {
+      const arr = Array.isArray(q.close_20d) ? q.close_20d.map(Number).filter(v => !Number.isNaN(v) && v > 0) : [];
+      if (arr.length < 3) return "";
+      const ma20 = Number(q.ma20) || (arr.reduce((a, b) => a + b, 0) / arr.length);
+      const minV = Math.min(...arr, ma20);
+      const maxV = Math.max(...arr, ma20);
+      const span = maxV - minV || 1;
+      const W = 320, H = 50, padY = 6;
+      const toX = i => (i / (arr.length - 1)) * W;
+      const toY = v => padY + (1 - (v - minV) / span) * (H - padY * 2);
+      const pts = arr.map((v, i) => `${toX(i).toFixed(1)},${toY(v).toFixed(1)}`).join(" ");
+      const areaPts = `0,${H} ${pts} ${W},${H}`;
+      const maY = toY(ma20).toFixed(1);
+      const lastX = toX(arr.length - 1).toFixed(1);
+      const lastY = toY(arr[arr.length - 1]).toFixed(1);
+      const isUp = arr[arr.length - 1] >= arr[0];
+      const strokeColor = isUp ? "#ff4d6d" : "#00e676";
+      const fillColor = isUp ? "rgba(255,77,109,0.16)" : "rgba(0,230,118,0.15)";
+      return `
+        <div class="spark-box">
+          <div class="spark-head">
+            <span>近20日走势 · 虚线 MA20(${ma20.toFixed(2)})</span>
+            <span>区间 ${minV.toFixed(2)} ~ ${maxV.toFixed(2)}</span>
+          </div>
+          <svg class="spark-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+            <polygon points="${areaPts}" fill="${fillColor}"/>
+            <line x1="0" y1="${maY}" x2="${W}" y2="${maY}" stroke="#38bdf8" stroke-width="1" stroke-dasharray="4 3" opacity="0.8"/>
+            <polyline points="${pts}" fill="none" stroke="${strokeColor}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+            <circle cx="${lastX}" cy="${lastY}" r="3" fill="${strokeColor}" stroke="#050a14" stroke-width="1"/>
+          </svg>
+        </div>
+      `;
+    }
+
     function renderSignalCard(item, mode = "radar") {
       const sb = item.score_breakdown || {};
       const q = item.quant || {};
@@ -1344,6 +1419,7 @@
           <p class="verdict">${esc(item.one_line_verdict || "")}</p>
           ${manualNoteHtml}
           ${alertsHtml}
+          ${renderSparklineHtml(q, item.code)}
 
           <div class="factor-strip">
             <div class="f-cell"><div class="f-top"><span>官媒</span><span>${sb.policy_authority ?? 0}/40</span></div><div class="f-bar"><div class="f-fill" style="width:${pAuthPct}%"></div></div></div>
@@ -1452,6 +1528,7 @@
         list = state.curated.items || [];
       }
 
+      const moreBtn = document.getElementById("load-more-btn");
       if (!list.length) {
         const emptyHints = {
           radar: "当前筛选条件下暂无符合条件的标的（可清除搜索/图表筛选或等待下一次定时扫描）。",
@@ -1459,11 +1536,30 @@
           curated: "人工复核精选池暂为空。运行 python scripts/curate.py add <代码> <备注> 即可推送到此处。"
         };
         container.innerHTML = `<div class="empty-card">${emptyHints[state.activeTab]}</div>`;
+        moreBtn.classList.add("hidden");
         return;
       }
 
-      container.innerHTML = list.map(item => renderSignalCard(item, mode)).join("");
+      const visible = list.slice(0, state.pageLimit);
+      container.innerHTML = visible.map(item => renderSignalCard(item, mode)).join("");
+      const remain = list.length - visible.length;
+      if (remain > 0) {
+        moreBtn.textContent = `展开更多标的（当前 ${visible.length} / 共 ${list.length} 只，点击再加载 30 只）`;
+        moreBtn.classList.remove("hidden");
+      } else {
+        moreBtn.classList.add("hidden");
+      }
     }
+
+    function loadMoreCards() {
+      state.pageLimit += 30;
+      renderList();
+    }
+
+    window.addEventListener("scroll", () => {
+      const btn = document.getElementById("back-top-btn");
+      if (btn) btn.classList.toggle("hidden", window.scrollY < 420);
+    }, { passive: true });
 
     function switchTab(tab) {
       state.activeTab = tab;

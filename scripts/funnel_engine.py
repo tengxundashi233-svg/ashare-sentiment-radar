@@ -320,6 +320,7 @@ def _compute_stock_quant_metrics(code: str, lookback_days: int = 55) -> Optional
         "ma20_diff_pct": round(ma20_diff_pct, 2),
         "volume_ratio": round(volume_ratio, 2),
         "low_10d": round(low_10d, 2),
+        "close_20d": [round(float(x), 2) for x in close.tail(20).tolist()],
     }
 
 
@@ -419,6 +420,10 @@ def full_market_quant_screen(
 
     spot_df = _fetch_full_market_snapshot()
     total_market = len(spot_df)
+    total_turnover_cny = 0.0
+    if not spot_df.empty and "成交额" in spot_df.columns:
+        t_series = pd.to_numeric(spot_df["成交额"], errors="coerce").dropna()
+        total_turnover_cny = float(t_series[t_series > 0].sum())
     theme_map = _build_theme_membership_map(themes)
     theme_lookup = {t.get("theme_name", ""): t for t in themes}
     notice_codes = {
@@ -606,6 +611,7 @@ def full_market_quant_screen(
         "liquid_active_stocks": liquid_active_count,
         "quant_kline_checked": kline_check_limit,
         "top_promising_selected": len(result_list),
+        "total_market_turnover_yi": round(total_turnover_cny / 1e8, 1) if total_turnover_cny > 0 else None,
     }
     logger.info("全市场量化精筛完成：%s", funnel_stats)
     return result_list, funnel_stats

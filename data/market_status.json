@@ -22,8 +22,8 @@
       "above_ma20": true
     }
   ],
-  "market_turnover_billion_cny": null,
-  "market_turnover_yi_cny": null,
+  "market_turnover_billion_cny": 1250.4,
+  "market_turnover_yi_cny": 12504.0,
   "min_turnover_yi_cny": 8000.0,
   "advice": "大小盘指数分化，门槛已适度上调，严守5%以内止损。",
   "updated_at": "2026-12-15 14:03:25",
@@ -43,7 +43,8 @@
     "total_market_stocks": 5581,
     "liquid_active_stocks": 2802,
     "quant_kline_checked": 320,
-    "top_promising_selected": 200
+    "top_promising_selected": 200,
+    "total_market_turnover_yi": 12504.0
   },
   "strategy_config": {
     "stage2_total_candidates_cap": 200,

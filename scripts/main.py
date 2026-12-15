@@ -266,6 +266,12 @@ def main() -> None:
 
     sync_curated_with_latest(history_picks, funnel_out["all_evaluated"])
 
+    # 若东财指数成交额暂缺，使用全市场 5500+ 只实时快照求和补齐两市总成交额
+    if market_regime.get("market_turnover_yi_cny") is None and funnel_stats.get("total_market_turnover_yi"):
+        yi_val = float(funnel_stats["total_market_turnover_yi"])
+        market_regime["market_turnover_yi_cny"] = yi_val
+        market_regime["market_turnover_billion_cny"] = round(yi_val / 10.0, 2)
+
     market_status_payload = {
         **market_regime,
         "updated_at": now_bjt().strftime("%Y-%m-%d %H:%M:%S"),

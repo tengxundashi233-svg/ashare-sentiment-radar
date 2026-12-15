@@ -4,131 +4,339 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>A股舆情低位波段雷达 · 山西证券参考看板</title>
-  <script src="https://cdn.tailwindcss.com"></script>
   <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       background-color: #f3f5f8;
+      color: #1e293b;
+      padding-bottom: 96px;
       -webkit-tap-highlight-color: transparent;
+      line-height: 1.5;
     }
-    .up-color { color: #dc2626; }
-    .down-color { color: #16a34a; }
-    .flat-color { color: #64748b; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 576px; margin: 0 auto; padding: 12px 12px 0; }
+    .hidden { display: none !important; }
+
+    /* Header */
+    .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .title { font-size: 18px; font-weight: 700; color: #0f172a; letter-spacing: -0.01em; }
+    .subtitle { font-size: 12px; color: #64748b; margin-top: 2px; }
+    .health-btn {
+      font-size: 12px; padding: 4px 10px; border-radius: 999px; font-weight: 500;
+      border: 1px solid #a7f3d0; background: #d1fae5; color: #047857;
+    }
+    .health-btn.warn { border-color: #fcd34d; background: #fef3c7; color: #92400e; }
+
+    /* Regime banner */
+    .regime-banner {
+      border-radius: 12px; padding: 12px; margin-bottom: 12px;
+      border: 1px solid #e2e8f0; background: #ffffff;
+      box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+    }
+    .regime-banner.green { border-color: #a7f3d0; background: #ecfdf5; }
+    .regime-banner.yellow { border-color: #fde68a; background: #fffbeb; }
+    .regime-banner.red { border-color: #fecdd3; background: #fff1f2; }
+    .regime-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .regime-left { display: flex; align-items: center; gap: 8px; }
+    .dot { width: 12px; height: 12px; border-radius: 999px; display: inline-block; background: #cbd5e1; }
+    .dot.green { background: #10b981; }
+    .dot.yellow { background: #f59e0b; }
+    .dot.red { background: #f43f5e; }
+    .regime-label { font-size: 14px; font-weight: 600; color: #0f172a; }
+    .threshold-badge {
+      font-size: 12px; padding: 2px 8px; border-radius: 6px;
+      background: #f1f5f9; color: #334155; font-weight: 500;
+    }
+    .regime-indices { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: #475569; margin-top: 8px; }
+    .regime-advice { font-size: 12px; color: #64748b; margin-top: 6px; }
+    .holiday-box {
+      margin-top: 8px; padding: 10px; border-radius: 8px;
+      background: #fffbeb; border: 1px solid #fde68a; font-size: 12px; color: #78350f;
+    }
+
+    /* Disclaimer */
+    .disclaimer {
+      font-size: 11px; line-height: 1.55; color: #64748b;
+      background: #f1f5f9; border: 1px solid #e2e8f0;
+      border-radius: 8px; padding: 6px 10px; margin-bottom: 12px;
+    }
+
+    /* KPI Grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+    .kpi-card {
+      background: #ffffff; border-radius: 12px; padding: 12px;
+      border: 1px solid #f1f5f9; box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+    }
+    .kpi-title { font-size: 12px; color: #64748b; }
+    .kpi-val-row { margin-top: 4px; display: flex; align-items: baseline; gap: 4px; }
+    .kpi-val { font-size: 24px; font-weight: 700; color: #0f172a; }
+    .kpi-val.danger { color: #e11d48; }
+    .kpi-unit { font-size: 11px; color: #94a3b8; }
+
+    /* Tabs */
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: #e2e8f0; padding: 4px; border-radius: 12px; margin-bottom: 12px;
+    }
+    .tab-btn {
+      padding: 8px 4px; border-radius: 8px; font-size: 12px; font-weight: 500; color: #475569;
+    }
+    .tab-btn.active { background: #ffffff; color: #0f172a; box-shadow: 0 1px 2px rgba(15,23,42,0.08); }
+
+    /* Filter pills */
+    .filters { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 2px; }
+    .flt-btn {
+      font-size: 12px; padding: 5px 12px; border-radius: 999px; flex-shrink: 0;
+      background: #ffffff; color: #475569; border: 1px solid #e2e8f0;
+    }
+    .flt-btn.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+
+    /* Cards */
+    .cards { display: flex; flex-direction: column; gap: 12px; }
+    .empty-card {
+      background: #ffffff; border-radius: 16px; padding: 32px 16px;
+      text-align: center; font-size: 12px; color: #64748b;
+      border: 1px dashed #cbd5e1;
+    }
+    .card {
+      background: #ffffff; border-radius: 16px; padding: 14px;
+      border: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+    }
+    .card.border-danger { border-color: #fb7185; box-shadow: 0 0 0 1px #fecdd3; }
+    .card.border-warn { border-color: #fbbf24; box-shadow: 0 0 0 1px #fde68a; }
+    .card.border-hot { border-color: #fecdd3; }
+
+    .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .name-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .stock-name { font-size: 16px; font-weight: 700; color: #0f172a; }
+    .code-btn {
+      padding: 2px 8px; border-radius: 6px; background: #f1f5f9;
+      font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #334155; border: 1px solid #e2e8f0;
+    }
+    .code-btn:active { background: #dbeafe; }
+    .stage-pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 500; background: #f1f5f9; color: #475569; }
+    .stage-ambush { background: #d1fae5; color: #065f46; }
+    .stage-ferment { background: #dbeafe; color: #1e40af; }
+    .stage-climax { background: #ffe4e6; color: #9f1239; }
+    .theme-meta { font-size: 11px; color: #64748b; margin-top: 4px; }
+
+    .score-col { text-align: right; flex-shrink: 0; }
+    .signal-pill {
+      display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 6px;
+      font-weight: 600; color: #ffffff; background: #94a3b8;
+    }
+    .sig-ambush { background: #059669; }
+    .sig-ferment { background: #2563eb; }
+    .sig-hot { background: #e11d48; }
+    .score-num { font-size: 12px; font-weight: 700; color: #1e293b; margin-top: 4px; }
+
+    .verdict { font-size: 12px; color: #334155; margin-top: 10px; font-weight: 500; line-height: 1.55; }
+    .manual-note {
+      margin-top: 8px; padding: 8px; border-radius: 8px;
+      background: #eef2ff; border: 1px solid #e0e7ff; font-size: 12px; color: #312e81;
+    }
+    .alerts-wrap { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .alert-box { font-size: 12px; padding: 6px 10px; border-radius: 8px; }
+    .alert-danger { background: #fff1f2; color: #9f1239; border: 1px solid #fecdd3; }
+    .alert-warn { background: #fffbeb; color: #78350f; border: 1px solid #fde68a; }
+
+    /* Metrics row */
+    .metrics-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      margin-top: 12px; background: #f8fafc; border: 1px solid #f1f5f9;
+      border-radius: 12px; padding: 8px; text-align: center;
+    }
+    .m-label { font-size: 10px; color: #94a3b8; }
+    .m-val { font-size: 12px; font-weight: 600; color: #334155; margin-top: 2px; }
+    .up-color { color: #dc2626 !important; }
+    .down-color { color: #16a34a !important; }
+    .flat-color { color: #64748b !important; }
+
+    /* Order refs */
+    .order-box {
+      margin-top: 10px; border-radius: 12px; padding: 10px;
+      background: #eff6ff; border: 1px solid #dbeafe;
+    }
+    .order-title { font-size: 11px; font-weight: 600; color: #1e3a8a; margin-bottom: 6px; }
+    .order-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
+    .order-cell { background: #ffffff; border-radius: 8px; padding: 6px 4px; border: 1px solid #dbeafe; }
+    .order-cell.stop { border-color: #a7f3d0; }
+    .order-cell.tp { border-color: #fecdd3; }
+    .order-k { font-size: 10px; color: #64748b; }
+    .order-k.stop { color: #047857; }
+    .order-k.tp { color: #be123c; }
+    .order-v { font-size: 11px; font-weight: 700; color: #1e293b; margin-top: 2px; }
+    .order-v.stop { color: #047857; }
+    .order-v.tp { color: #dc2626; }
+
+    /* Details accordion */
+    details { margin-top: 10px; }
+    details summary {
+      list-style: none; font-size: 12px; color: #2563eb; font-weight: 500;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+      padding: 4px 0; user-select: none;
+    }
     details summary::-webkit-details-marker { display: none; }
-    .toast-enter { animation: fadeSlideUp 0.25s ease-out; }
-    @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translate(-50%, 10px); }
-      to { opacity: 1; transform: translate(-50%, 0); }
+    .caret { font-size: 11px; color: #94a3b8; transition: transform 0.2s; }
+    details[open] .caret { transform: rotate(180deg); }
+    .ev-body {
+      margin-top: 8px; padding-top: 8px; border-top: 1px solid #f1f5f9;
+      display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: #475569;
+    }
+    .score-pills { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; }
+    .sp { padding: 2px 8px; border-radius: 6px; background: #f1f5f9; color: #334155; }
+    .sp.pen { background: #ffe4e6; color: #be123c; }
+    .inval-box {
+      padding: 8px; border-radius: 8px; background: #fff1f2;
+      border: 1px solid #ffe4e6; color: #881337;
+    }
+    .risk-line { font-size: 11px; color: #64748b; }
+    .links-row {
+      padding-top: 6px; border-top: 1px solid #f1f5f9;
+      display: flex; flex-wrap: wrap; gap: 8px;
+    }
+    .ev-link {
+      font-size: 11px; color: #2563eb; text-decoration: underline;
+      max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+
+    /* Footer */
+    .footer-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: rgba(255,255,255,0.96); border-top: 1px solid #e2e8f0;
+      padding: 10px 12px;
+    }
+    .footer-inner {
+      max-width: 576px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .footer-tip { font-size: 11px; color: #64748b; line-height: 1.35; }
+    .watchlist-btn {
+      flex-shrink: 0; padding: 8px 14px; border-radius: 8px;
+      background: #2563eb; color: #ffffff; font-size: 12px; font-weight: 500;
+    }
+
+    /* Modal & Toast */
+    .modal-mask {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 40;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-card {
+      background: #ffffff; border-radius: 16px; max-width: 360px; width: 100%;
+      padding: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.18);
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .modal-title { font-size: 14px; font-weight: 700; color: #0f172a; }
+    .modal-close { font-size: 20px; color: #94a3b8; line-height: 1; }
+    .modal-body { font-size: 12px; color: #475569; display: flex; flex-direction: column; gap: 6px; }
+    .modal-row { display: flex; justify-content: space-between; }
+    .modal-warn { color: #b45309; }
+    .toast {
+      position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+      background: rgba(15,23,42,0.92); color: #ffffff; font-size: 12px;
+      padding: 8px 16px; border-radius: 999px; z-index: 50; white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
     }
   </style>
 </head>
-<body class="pb-24 text-slate-800">
-  <div class="max-w-xl mx-auto px-3 pt-3">
-    <header class="flex items-center justify-between mb-3">
+<body>
+  <div class="container">
+    <header class="header">
       <div>
-        <h1 class="text-lg font-bold text-slate-900 tracking-tight">A股舆情波段雷达</h1>
-        <p class="text-xs text-slate-500 mt-0.5">
-          更新于 <span id="updated-at">--</span>
-        </p>
+        <h1 class="title">A股舆情波段雷达</h1>
+        <p class="subtitle">更新于 <span id="updated-at">--</span></p>
       </div>
-      <button id="source-health-btn" onclick="toggleHealthModal()" class="text-xs px-2.5 py-1 rounded-full font-medium bg-emerald-100 text-emerald-700 border border-emerald-200">
-        信源正常
-      </button>
+      <button id="source-health-btn" onclick="toggleHealthModal()" class="health-btn">信源正常</button>
     </header>
 
-    <section id="regime-banner" class="rounded-xl p-3 mb-3 border bg-white shadow-sm">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span id="regime-dot" class="w-3 h-3 rounded-full bg-slate-300 inline-block"></span>
-          <span id="regime-label" class="font-semibold text-sm">正在加载大盘状态...</span>
+    <section id="regime-banner" class="regime-banner">
+      <div class="regime-top">
+        <div class="regime-left">
+          <span id="regime-dot" class="dot"></span>
+          <span id="regime-label" class="regime-label">正在加载大盘状态...</span>
         </div>
-        <span id="regime-threshold" class="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">
-          门槛 -- 分
-        </span>
+        <span id="regime-threshold" class="threshold-badge">门槛 -- 分</span>
       </div>
-      <div id="regime-indices" class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600 mt-2"></div>
-      <p id="regime-advice" class="text-xs text-slate-500 mt-1.5"></p>
-      <div id="holiday-brief-box" class="hidden mt-2 p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900"></div>
+      <div id="regime-indices" class="regime-indices"></div>
+      <p id="regime-advice" class="regime-advice"></p>
+      <div id="holiday-brief-box" class="holiday-box hidden"></div>
     </section>
 
-    <div class="text-[11px] leading-relaxed text-slate-500 bg-slate-100/90 border border-slate-200/80 rounded-lg px-2.5 py-1.5 mb-3">
+    <div class="disclaimer">
       仅作公开舆情与量化数据研究记录，不构成投资建议；请结合山西证券（汇通启富）止损与条件单工具独立决策，盈亏自负。
     </div>
 
-    <section class="grid grid-cols-2 gap-2.5 mb-4">
-      <div class="bg-white rounded-xl p-3 shadow-sm border border-slate-100">
-        <div class="text-xs text-slate-500">当前活跃潜伏</div>
-        <div class="mt-1 flex items-baseline gap-1">
-          <span id="kpi-ambush" class="text-2xl font-bold text-slate-900">--</span>
-          <span class="text-xs text-slate-400">只</span>
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-title">当前活跃潜伏</div>
+        <div class="kpi-val-row">
+          <span id="kpi-ambush" class="kpi-val">--</span>
+          <span class="kpi-unit">只</span>
         </div>
       </div>
-      <div class="bg-white rounded-xl p-3 shadow-sm border border-slate-100">
-        <div class="text-xs text-slate-500">15日追踪预警</div>
-        <div class="mt-1 flex items-baseline gap-1">
-          <span id="kpi-alerts" class="text-2xl font-bold text-rose-600">--</span>
-          <span class="text-xs text-slate-400">只</span>
+      <div class="kpi-card">
+        <div class="kpi-title">15日追踪预警</div>
+        <div class="kpi-val-row">
+          <span id="kpi-alerts" class="kpi-val danger">--</span>
+          <span class="kpi-unit">只</span>
         </div>
       </div>
-      <div class="bg-white rounded-xl p-3 shadow-sm border border-slate-100">
-        <div class="text-xs text-slate-500">AI历史 T+5 胜率</div>
-        <div class="mt-1 flex items-baseline gap-1">
-          <span id="kpi-t5-win" class="text-2xl font-bold text-slate-900">--</span>
-          <span id="kpi-t5-samples" class="text-[11px] text-slate-400"></span>
+      <div class="kpi-card">
+        <div class="kpi-title">AI历史 T+5 胜率</div>
+        <div class="kpi-val-row">
+          <span id="kpi-t5-win" class="kpi-val">--</span>
+          <span id="kpi-t5-samples" class="kpi-unit"></span>
         </div>
       </div>
-      <div class="bg-white rounded-xl p-3 shadow-sm border border-slate-100">
-        <div class="text-xs text-slate-500">T+10 平均收益</div>
-        <div class="mt-1 flex items-baseline gap-1">
-          <span id="kpi-t10-ret" class="text-2xl font-bold text-slate-900">--</span>
-          <span id="kpi-t10-samples" class="text-[11px] text-slate-400"></span>
+      <div class="kpi-card">
+        <div class="kpi-title">T+10 平均收益</div>
+        <div class="kpi-val-row">
+          <span id="kpi-t10-ret" class="kpi-val">--</span>
+          <span id="kpi-t10-samples" class="kpi-unit"></span>
         </div>
       </div>
     </section>
 
-    <nav class="grid grid-cols-3 gap-1.5 bg-slate-200/70 p-1 rounded-xl mb-3 text-xs font-medium">
-      <button onclick="switchTab('radar')" id="tab-radar" class="py-2 rounded-lg bg-white text-slate-900 shadow-sm">
-        AI舆情雷达
-      </button>
-      <button onclick="switchTab('tracking')" id="tab-tracking" class="py-2 rounded-lg text-slate-600">
-        15日追踪
-      </button>
-      <button onclick="switchTab('curated')" id="tab-curated" class="py-2 rounded-lg text-slate-600">
-        人工精选
-      </button>
+    <nav class="tabs">
+      <button onclick="switchTab('radar')" id="tab-radar" class="tab-btn active">AI舆情雷达</button>
+      <button onclick="switchTab('tracking')" id="tab-tracking" class="tab-btn">15日追踪</button>
+      <button onclick="switchTab('curated')" id="tab-curated" class="tab-btn">人工精选</button>
     </nav>
 
-    <div id="radar-filters" class="flex items-center gap-2 mb-3 overflow-x-auto pb-0.5 text-xs">
-      <button onclick="setRadarFilter('all')" id="flt-all" class="px-3 py-1 rounded-full bg-slate-900 text-white shrink-0">全部评估</button>
-      <button onclick="setRadarFilter('ambush')" id="flt-ambush" class="px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200 shrink-0">🟢 潜伏看多</button>
-      <button onclick="setRadarFilter('hot')" id="flt-hot" class="px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200 shrink-0">🔴 过热预警</button>
+    <div id="radar-filters" class="filters">
+      <button onclick="setRadarFilter('all')" id="flt-all" class="flt-btn active">全部评估</button>
+      <button onclick="setRadarFilter('ambush')" id="flt-ambush" class="flt-btn">🟢 潜伏看多</button>
+      <button onclick="setRadarFilter('hot')" id="flt-hot" class="flt-btn">🔴 过热预警</button>
     </div>
 
-    <main id="cards-container" class="space-y-3"></main>
+    <main id="cards-container" class="cards"></main>
   </div>
 
-  <div class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 py-2.5 px-3 z-30">
-    <div class="max-w-xl mx-auto flex items-center justify-between gap-3">
-      <div class="text-[11px] text-slate-500 leading-tight">
-        点击代码自动复制，可直接切回<strong class="text-slate-700">汇通启富</strong>粘贴加自选
+  <div class="footer-bar">
+    <div class="footer-inner">
+      <div class="footer-tip">
+        点击代码自动复制，可直接切回<strong style="color:#334155">汇通启富</strong>粘贴加自选
       </div>
-      <a id="watchlist-link" href="#watchlist-placeholder" target="_blank" rel="noopener" class="shrink-0 px-3.5 py-2 rounded-lg bg-blue-600 text-white text-xs font-medium active:bg-blue-700">
+      <a id="watchlist-link" href="#watchlist-placeholder" target="_blank" rel="noopener" class="watchlist-btn">
         共享自选池 →
       </a>
     </div>
   </div>
 
-  <div id="health-modal" class="hidden fixed inset-0 bg-black/40 z-40 flex items-center justify-center p-4" onclick="toggleHealthModal()">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-4 shadow-xl" onclick="event.stopPropagation()">
-      <div class="flex items-center justify-between mb-2">
-        <h3 class="font-bold text-sm text-slate-900">6 大信源最近一次抓取状态</h3>
-        <button onclick="toggleHealthModal()" class="text-slate-400 text-lg leading-none">&times;</button>
+  <div id="health-modal" class="modal-mask hidden" onclick="toggleHealthModal()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <h3 class="modal-title">6 大信源最近一次抓取状态</h3>
+        <button onclick="toggleHealthModal()" class="modal-close">&times;</button>
       </div>
-      <div id="health-modal-body" class="text-xs space-y-2 text-slate-600"></div>
+      <div id="health-modal-body" class="modal-body"></div>
     </div>
   </div>
 
-  <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white text-xs px-4 py-2 rounded-full shadow-lg z-50 whitespace-nowrap"></div>
+  <div id="toast" class="toast hidden"></div>
 
   <script>
     const DEFAULT_WATCHLIST_URL = "https://docs.qq.com/sheet/替换为你的共享自选表链接";
@@ -167,7 +375,6 @@
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.remove("hidden");
-      el.classList.add("toast-enter");
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2200);
     }
@@ -214,15 +421,8 @@
       wLink.href = m.watchlist_share_url || DEFAULT_WATCHLIST_URL;
 
       const light = m.light || "yellow";
-      const dotColors = { green: "bg-emerald-500", yellow: "bg-amber-400", red: "bg-rose-500" };
-      const borderColors = {
-        green: "border-emerald-200 bg-emerald-50/30",
-        yellow: "border-amber-200 bg-amber-50/30",
-        red: "border-rose-200 bg-rose-50/40"
-      };
-      const banner = document.getElementById("regime-banner");
-      banner.className = `rounded-xl p-3 mb-3 border shadow-sm ${borderColors[light] || "bg-white border-slate-200"}`;
-      document.getElementById("regime-dot").className = `w-3 h-3 rounded-full inline-block ${dotColors[light] || "bg-slate-400"}`;
+      document.getElementById("regime-banner").className = `regime-banner ${light}`;
+      document.getElementById("regime-dot").className = `dot ${light}`;
       document.getElementById("regime-label").textContent = m.label || "等待首次数据更新";
       document.getElementById("regime-threshold").textContent = `门槛 ${m.effective_publish_score ?? "--"} 分`;
       document.getElementById("regime-advice").textContent = m.advice || "";
@@ -249,20 +449,20 @@
       const hBtn = document.getElementById("source-health-btn");
       if (degraded.length > 0) {
         hBtn.textContent = `部分信源暂缺 (${degraded.length})`;
-        hBtn.className = "text-xs px-2.5 py-1 rounded-full font-medium bg-amber-100 text-amber-800 border border-amber-300";
+        hBtn.className = "health-btn warn";
       } else {
         hBtn.textContent = "6大信源正常";
-        hBtn.className = "text-xs px-2.5 py-1 rounded-full font-medium bg-emerald-100 text-emerald-700 border border-emerald-200";
+        hBtn.className = "health-btn";
       }
       const counts = m.source_counts || {};
       const bodyLines = [];
       Object.entries(counts).forEach(([k, v]) => {
-        bodyLines.push(`<div class="flex justify-between"><span>${esc(k)}</span><span class="font-medium">${v} 条</span></div>`);
+        bodyLines.push(`<div class="modal-row"><span>${esc(k)}</span><strong>${v} 条</strong></div>`);
       });
       if (degraded.length > 0) {
-        bodyLines.push(`<div class="mt-2 pt-2 border-t border-slate-200 text-amber-700 font-medium">降级隔离信源：</div>`);
+        bodyLines.push(`<div class="modal-warn" style="margin-top:6px;padding-top:6px;border-top:1px solid #e2e8f0;font-weight:600">降级隔离信源：</div>`);
         degraded.forEach(d => {
-          bodyLines.push(`<div class="text-amber-700">• ${esc(d.name)}：${esc(d.error)}</div>`);
+          bodyLines.push(`<div class="modal-warn">• ${esc(d.name)}：${esc(d.error)}</div>`);
         });
       }
       document.getElementById("health-modal-body").innerHTML = bodyLines.join("") || "暂无抓取日志。";
@@ -278,7 +478,7 @@
 
       const t10El = document.getElementById("kpi-t10-ret");
       t10El.textContent = cp10.avg_return_pct != null ? fmtPct(cp10.avg_return_pct) : "--";
-      t10El.className = `text-2xl font-bold ${pctClass(cp10.avg_return_pct)}`;
+      t10El.className = `kpi-val ${pctClass(cp10.avg_return_pct)}`;
       document.getElementById("kpi-t10-samples").textContent = cp10.samples ? `(${cp10.samples}样本)` : "";
     }
 
@@ -291,25 +491,16 @@
       const hasDanger = alerts.some(a => a.level === "danger");
       const hasWarn = alerts.length > 0 && !hasDanger;
 
-      const cardBorder = hasDanger
-        ? "border-rose-400 ring-1 ring-rose-200"
+      const cardClass = hasDanger
+        ? "card border-danger"
         : hasWarn
-        ? "border-amber-400 ring-1 ring-amber-200"
+        ? "card border-warn"
         : item.signal === "过热预警"
-        ? "border-rose-200"
-        : "border-slate-200/80";
+        ? "card border-hot"
+        : "card";
 
-      const stageBadgeMap = {
-        "潜伏期": "bg-emerald-100 text-emerald-800",
-        "发酵期": "bg-blue-100 text-blue-800",
-        "高潮期": "bg-rose-100 text-rose-800"
-      };
-      const signalBadgeMap = {
-        "潜伏看多": "bg-emerald-600 text-white",
-        "发酵跟踪": "bg-blue-600 text-white",
-        "过热预警": "bg-rose-600 text-white",
-        "观望过滤": "bg-slate-400 text-white"
-      };
+      const stageClassMap = { "潜伏期": "stage-ambush", "发酵期": "stage-ferment", "高潮期": "stage-climax" };
+      const signalClassMap = { "潜伏看多": "sig-ambush", "发酵跟踪": "sig-ferment", "过热预警": "sig-hot" };
 
       const entryPrice = item.qfq_entry_price ?? q.latest_close ?? "--";
       const latestPrice = item.latest_price ?? q.latest_close ?? "--";
@@ -319,116 +510,82 @@
       const buyRange = refs.low_buy_range ? `${refs.low_buy_range[0]} ~ ${refs.low_buy_range[1]}` : "--";
 
       const alertsHtml = alerts.length
-        ? `<div class="mt-2.5 space-y-1.5">
+        ? `<div class="alerts-wrap">
             ${alerts.map(a => `
-              <div class="text-xs px-2.5 py-1.5 rounded-lg ${a.level === "danger" ? "bg-rose-50 text-rose-800 border border-rose-200" : "bg-amber-50 text-amber-900 border border-amber-200"}">
+              <div class="alert-box ${a.level === "danger" ? "alert-danger" : "alert-warn"}">
                 <strong>${a.level === "danger" ? "🔴 撤退预警" : "🟠 兑现提醒"}：</strong>${esc(a.message)}
               </div>`).join("")}
           </div>`
         : "";
 
       const linksHtml = (item.evidence_links || []).length
-        ? `<div class="pt-1.5 border-t border-slate-100 flex flex-wrap gap-2">
-            ${item.evidence_links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener" class="text-[11px] text-blue-600 underline truncate max-w-[220px]">${esc(l.title || "查看原文")}</a>`).join("")}
+        ? `<div class="links-row">
+            ${item.evidence_links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener" class="ev-link">${esc(l.title || "查看原文")}</a>`).join("")}
           </div>`
         : "";
 
       const manualNoteHtml = item.manual_note
-        ? `<div class="mt-2 p-2 rounded-lg bg-indigo-50 border border-indigo-100 text-xs text-indigo-900"><strong>人工复核备注：</strong>${esc(item.manual_note)}</div>`
+        ? `<div class="manual-note"><strong>人工复核备注：</strong>${esc(item.manual_note)}</div>`
         : "";
 
       return `
-        <article class="bg-white rounded-2xl p-3.5 shadow-sm border ${cardBorder}">
-          <div class="flex items-start justify-between gap-2">
+        <article class="${cardClass}">
+          <div class="card-head">
             <div>
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <h2 class="text-base font-bold text-slate-900">${esc(item.name)}</h2>
-                <button onclick="copyCode('${esc(item.code)}','${esc(item.name)}')" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 active:bg-blue-100 text-xs font-mono text-slate-700 border border-slate-200">
-                  ${esc(item.code)} 📋
-                </button>
-                <span class="text-[11px] px-2 py-0.5 rounded-full font-medium ${stageBadgeMap[item.stage] || "bg-slate-100 text-slate-600"}">
-                  ${esc(item.stage || "--")}
-                </span>
+              <div class="name-row">
+                <h2 class="stock-name">${esc(item.name)}</h2>
+                <button onclick="copyCode('${esc(item.code)}','${esc(item.name)}')" class="code-btn">${esc(item.code)} 📋</button>
+                <span class="stage-pill ${stageClassMap[item.stage] || ""}">${esc(item.stage || "--")}</span>
               </div>
-              <div class="text-[11px] text-slate-500 mt-1">
+              <div class="theme-meta">
                 ${esc(item.theme_name || "")} · ${esc(item.matched_board || "")}
-                ${mode === "tracking" ? ` · <strong class="text-slate-700">T+${item.trading_days_elapsed ?? 0}/${state.tracking.track_trading_days || 15}</strong>` : ""}
+                ${mode === "tracking" ? ` · <strong style="color:#334155">T+${item.trading_days_elapsed ?? 0}/${state.tracking.track_trading_days || 15}</strong>` : ""}
               </div>
             </div>
-            <div class="text-right shrink-0">
-              <span class="inline-block text-xs px-2 py-0.5 rounded-md font-semibold ${signalBadgeMap[item.signal] || "bg-slate-500 text-white"}">
-                ${esc(item.signal || "--")}
-              </span>
-              <div class="text-xs font-bold text-slate-800 mt-1">${sb.total_score ?? "--"} 分</div>
+            <div class="score-col">
+              <span class="signal-pill ${signalClassMap[item.signal] || ""}">${esc(item.signal || "--")}</span>
+              <div class="score-num">${sb.total_score ?? "--"} 分</div>
             </div>
           </div>
 
-          <p class="text-xs text-slate-700 mt-2.5 leading-relaxed font-medium">
-            ${esc(item.one_line_verdict || "")}
-          </p>
-
+          <p class="verdict">${esc(item.one_line_verdict || "")}</p>
           ${manualNoteHtml}
           ${alertsHtml}
 
-          <div class="grid grid-cols-4 gap-1.5 mt-3 bg-slate-50 rounded-xl p-2 text-center border border-slate-100">
-            <div>
-              <div class="text-[10px] text-slate-400">锁定日期</div>
-              <div class="text-xs font-medium text-slate-700 mt-0.5">${esc((item.lock_date || item.locked_at || "--").slice(5, 10))}</div>
-            </div>
-            <div>
-              <div class="text-[10px] text-slate-400">基准价</div>
-              <div class="text-xs font-medium text-slate-700 mt-0.5">${entryPrice}</div>
-            </div>
-            <div>
-              <div class="text-[10px] text-slate-400">最新价</div>
-              <div class="text-xs font-semibold text-slate-900 mt-0.5">${latestPrice}</div>
-            </div>
-            <div>
-              <div class="text-[10px] text-slate-400">${retLabel}</div>
-              <div class="text-xs font-bold mt-0.5 ${pctClass(cumRet)}">${fmtPct(cumRet)}</div>
+          <div class="metrics-grid">
+            <div><div class="m-label">锁定日期</div><div class="m-val">${esc((item.lock_date || item.locked_at || "--").slice(5, 10))}</div></div>
+            <div><div class="m-label">基准价</div><div class="m-val">${entryPrice}</div></div>
+            <div><div class="m-label">最新价</div><div class="m-val" style="color:#0f172a">${latestPrice}</div></div>
+            <div><div class="m-label">${retLabel}</div><div class="m-val ${pctClass(cumRet)}">${fmtPct(cumRet)}</div></div>
+          </div>
+
+          <div class="order-box">
+            <div class="order-title">山西证券（汇通启富）条件单参考位</div>
+            <div class="order-grid">
+              <div class="order-cell"><div class="order-k">低吸区间</div><div class="order-v">${buyRange}</div></div>
+              <div class="order-cell stop"><div class="order-k stop">硬止损 (-4.5%)</div><div class="order-v stop">${refs.hard_stop_loss ?? "--"}</div></div>
+              <div class="order-cell tp"><div class="order-k tp">止盈提示 (+12%)</div><div class="order-v tp">${refs.take_profit_ref ?? "--"}</div></div>
             </div>
           </div>
 
-          <div class="mt-2.5 rounded-xl bg-blue-50/60 border border-blue-100 p-2.5">
-            <div class="text-[11px] font-semibold text-blue-900 mb-1.5">山西证券（汇通启富）条件单参考位</div>
-            <div class="grid grid-cols-3 gap-1.5 text-center">
-              <div class="bg-white rounded-lg py-1.5 px-1 border border-blue-100/80">
-                <div class="text-[10px] text-slate-400">低吸区间</div>
-                <div class="text-[11px] font-semibold text-slate-800 mt-0.5">${buyRange}</div>
-              </div>
-              <div class="bg-white rounded-lg py-1.5 px-1 border border-emerald-200/80">
-                <div class="text-[10px] text-emerald-700">硬止损 (-4.5%)</div>
-                <div class="text-[11px] font-bold text-emerald-700 mt-0.5">${refs.hard_stop_loss ?? "--"}</div>
-              </div>
-              <div class="bg-white rounded-lg py-1.5 px-1 border border-rose-200/80">
-                <div class="text-[10px] text-rose-700">止盈提示 (+12%)</div>
-                <div class="text-[11px] font-bold text-rose-600 mt-0.5">${refs.take_profit_ref ?? "--"}</div>
-              </div>
-            </div>
-          </div>
-
-          <details class="mt-2.5 group">
-            <summary class="text-xs text-blue-600 font-medium cursor-pointer flex items-center justify-between py-1 select-none">
+          <details>
+            <summary>
               <span>展开三层舆情证据与逻辑证伪条件</span>
-              <span class="text-[11px] text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+              <span class="caret">▼</span>
             </summary>
-            <div class="mt-2 pt-2 border-t border-slate-100 space-y-2 text-xs text-slate-600 leading-relaxed">
-              <div class="flex flex-wrap gap-1.5 text-[11px]">
-                <span class="px-2 py-0.5 rounded bg-slate-100">官媒 ${sb.policy_authority ?? 0}/40</span>
-                <span class="px-2 py-0.5 rounded bg-slate-100">产业 ${sb.industry_catalyst ?? 0}/30</span>
-                <span class="px-2 py-0.5 rounded bg-slate-100">自媒体 ${sb.vertical_media ?? 0}/20</span>
-                <span class="px-2 py-0.5 rounded bg-slate-100">量价 ${sb.price_position ?? 0}/10</span>
-                <span class="px-2 py-0.5 rounded ${sb.crowding_penalty < 0 ? "bg-rose-100 text-rose-700" : "bg-slate-100"}">拥挤扣分 ${sb.crowding_penalty ?? 0}</span>
+            <div class="ev-body">
+              <div class="score-pills">
+                <span class="sp">官媒 ${sb.policy_authority ?? 0}/40</span>
+                <span class="sp">产业 ${sb.industry_catalyst ?? 0}/30</span>
+                <span class="sp">自媒体 ${sb.vertical_media ?? 0}/20</span>
+                <span class="sp">量价 ${sb.price_position ?? 0}/10</span>
+                <span class="sp ${sb.crowding_penalty < 0 ? "pen" : ""}">拥挤扣分 ${sb.crowding_penalty ?? 0}</span>
               </div>
-              <div><strong class="text-slate-800">1. 权威定调：</strong>${esc(ev.authority || "暂无")}</div>
-              <div><strong class="text-slate-800">2. 产业验证：</strong>${esc(ev.industry || "暂无")}</div>
-              <div><strong class="text-slate-800">3. 传播拥挤：</strong>${esc(ev.sentiment || "暂无")}</div>
-              <div class="p-2 rounded-lg bg-rose-50/70 border border-rose-100 text-rose-900">
-                <strong>逻辑证伪/撤退条件：</strong>${esc(item.invalidation_condition || "跌破硬止损参考位无条件离场")}
-              </div>
-              <div class="text-[11px] text-slate-500">
-                <strong>最大单一风险：</strong>${esc(item.risk_warning || "市场系统性回撤风险")}
-              </div>
+              <div><strong style="color:#1e293b">1. 权威定调：</strong>${esc(ev.authority || "暂无")}</div>
+              <div><strong style="color:#1e293b">2. 产业验证：</strong>${esc(ev.industry || "暂无")}</div>
+              <div><strong style="color:#1e293b">3. 传播拥挤：</strong>${esc(ev.sentiment || "暂无")}</div>
+              <div class="inval-box"><strong>逻辑证伪/撤退条件：</strong>${esc(item.invalidation_condition || "跌破硬止损参考位无条件离场")}</div>
+              <div class="risk-line"><strong>最大单一风险：</strong>${esc(item.risk_warning || "市场系统性回撤风险")}</div>
               ${linksHtml}
             </div>
           </details>
@@ -446,13 +603,9 @@
 
       if (state.activeTab === "radar") {
         const all = state.signals.all_evaluated || [];
-        if (state.radarFilter === "ambush") {
-          list = state.signals.ambush_picks || [];
-        } else if (state.radarFilter === "hot") {
-          list = state.signals.hot_alerts || [];
-        } else {
-          list = all;
-        }
+        if (state.radarFilter === "ambush") list = state.signals.ambush_picks || [];
+        else if (state.radarFilter === "hot") list = state.signals.hot_alerts || [];
+        else list = all;
       } else if (state.activeTab === "tracking") {
         list = state.tracking.items || [];
       } else if (state.activeTab === "curated") {
@@ -465,7 +618,7 @@
           tracking: "15个交易日观察池中暂无活跃标的，首次触发潜伏看多后将自动纳入追踪。",
           curated: "人工复核精选池暂为空。运行 python scripts/curate.py add <代码> <备注> 即可推送到此处。"
         };
-        container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-xs text-slate-500 border border-dashed border-slate-300">${emptyHints[state.activeTab]}</div>`;
+        container.innerHTML = `<div class="empty-card">${emptyHints[state.activeTab]}</div>`;
         return;
       }
 
@@ -475,10 +628,7 @@
     function switchTab(tab) {
       state.activeTab = tab;
       ["radar", "tracking", "curated"].forEach(t => {
-        const btn = document.getElementById(`tab-${t}`);
-        btn.className = t === tab
-          ? "py-2 rounded-lg bg-white text-slate-900 shadow-sm"
-          : "py-2 rounded-lg text-slate-600";
+        document.getElementById(`tab-${t}`).className = t === tab ? "tab-btn active" : "tab-btn";
       });
       renderList();
     }
@@ -486,10 +636,7 @@
     function setRadarFilter(flt) {
       state.radarFilter = flt;
       ["all", "ambush", "hot"].forEach(f => {
-        const btn = document.getElementById(`flt-${f}`);
-        btn.className = f === flt
-          ? "px-3 py-1 rounded-full bg-slate-900 text-white shrink-0"
-          : "px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200 shrink-0";
+        document.getElementById(`flt-${f}`).className = f === flt ? "flt-btn active" : "flt-btn";
       });
       renderList();
     }

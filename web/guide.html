@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>使用说明 · A股舆情数字波段终端</title>
+  <style>
+    :root {
+      --bg: #050a14;
+      --bg-card: rgba(13, 22, 40, 0.86);
+      --border: rgba(56, 189, 248, 0.2);
+      --text: #e2e8f0;
+      --text-dim: #94a3b8;
+      --text-muted: #64748b;
+      --cyan: #38bdf8;
+      --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.14), transparent 38%),
+        radial-gradient(circle at 85% 15%, rgba(99, 102, 241, 0.12), transparent 36%),
+        linear-gradient(rgba(56, 189, 248, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.035) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px, 24px 24px;
+      color: var(--text);
+      padding-bottom: 48px;
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 640px; margin: 0 auto; padding: 14px 12px 0; }
+    .mono { font-family: var(--mono); }
+
+    /* Top Nav */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; border-radius: 14px; margin-bottom: 14px;
+      background: linear-gradient(135deg, rgba(14, 27, 50, 0.94), rgba(8, 15, 30, 0.94));
+      border: 1px solid var(--border);
+      position: sticky; top: 10px; z-index: 20; backdrop-filter: blur(10px);
+    }
+    .back-btn {
+      font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 8px;
+      background: rgba(56, 189, 248, 0.14); color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .top-title { font-size: 14px; font-weight: 700; color: #f8fafc; }
+
+    /* Hero */
+    .hero {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px; margin-bottom: 12px;
+    }
+    .hero h1 { font-size: 18px; color: #f8fafc; margin-bottom: 6px; }
+    .hero p { font-size: 12.5px; color: var(--text-dim); }
+    .quick-flow {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px;
+    }
+    @media (max-width: 480px) { .quick-flow { grid-template-columns: repeat(2, 1fr); } }
+    .qf-step {
+      background: rgba(5, 10, 20, 0.72); border: 1px solid rgba(56, 189, 248, 0.18);
+      border-radius: 10px; padding: 8px; text-align: center;
+    }
+    .qf-num { font-size: 10px; font-family: var(--mono); color: var(--cyan); font-weight: 700; }
+    .qf-txt { font-size: 11.5px; color: #f8fafc; font-weight: 600; margin-top: 2px; }
+
+    /* Section Card */
+    .sec {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px 15px; margin-bottom: 12px;
+    }
+    .sec-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .sec-num {
+      font-size: 11px; font-family: var(--mono); font-weight: 700;
+      padding: 2px 7px; border-radius: 6px;
+      background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .sec-title { font-size: 15px; font-weight: 700; color: #f8fafc; }
+    .sec p, .sec li { font-size: 12.5px; color: #cbd5e1; }
+    .sec ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .sec li strong { color: #f8fafc; }
+
+    /* Status Badges */
+    .badge {
+      display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px;
+      border-radius: 6px; margin-right: 4px; vertical-align: middle;
+    }
+    .b-green { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .b-yellow { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .b-red { background: rgba(244, 63, 94, 0.2); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.45); }
+    .b-blue { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4); }
+    .b-slate { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.3); }
+
+    .callout {
+      margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.28);
+      font-size: 12px; color: #bae6fd;
+    }
+    .callout.warn {
+      background: rgba(244, 63, 94, 0.1); border-color: rgba(244, 63, 94, 0.35); color: #fecdd3;
+    }
+
+    /* Mini Scatter Diagram */
+    .diagram-box {
+      margin: 10px 0; padding: 10px; border-radius: 12px;
+      background: rgba(5, 10, 20, 0.78); border: 1px solid rgba(56, 189, 248, 0.18);
+    }
+
+    .footer-cta {
+      display: block; width: 100%; text-align: center; padding: 12px;
+      border-radius: 12px; margin-top: 14px; font-size: 13px; font-weight: 700;
+      background: linear-gradient(135deg, #0284c7, #2563eb); color: #ffffff;
+      box-shadow: 0 0 18px rgba(37, 99, 235, 0.4);
+    }
+    .disc {
+      text-align: center; font-size: 11px; color: var(--text-muted); margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="topbar">
+      <a href="./index.html" class="back-btn">← 返回雷达看板</a>
+      <span class="top-title">📖 看板使用说明书</span>
+      <span class="mono" style="font-size:10px;color:#38bdf8">GUIDE v2</span>
+    </nav>
+
+    <section class="hero">
+      <h1>1 分钟看懂 A股舆情数字波段终端</h1>
+      <p>
+        本看板面向 <strong>1–2 周低位稳健波段、严守 5% 以内止损、极少盯盘</strong> 策略，交易日 <span class="mono">08:20 / 16:00 / 21:00</span> 自动扫描全市场 5,500+ 只 A 股并结合官媒、财联社电报、垂直博客自媒体与社交热搜完成打分。
+      </p>
+      <div class="quick-flow">
+        <div class="qf-step"><div class="qf-num">STEP 01</div><div class="qf-txt">看大盘天气灯</div></div>
+        <div class="qf-step"><div class="qf-num">STEP 02</div><div class="qf-txt">点散点甜区高分</div></div>
+        <div class="qf-step"><div class="qf-num">STEP 03</div><div class="qf-txt">核对K线与证据</div></div>
+        <div class="qf-step"><div class="qf-num">STEP 04</div><div class="qf-txt">复制去埋条件单</div></div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head"><span class="sec-num">01</span><h2 class="sec-title">顶部 HUD 状态栏</h2></div>
+      <ul>
+        <li><strong>SYNC 时间</strong>：显示最近一次云端或本地扫描的北京时间，确保看到的不是旧数据。</li>
+        <li><strong>信源 6/6</strong>：绿色代表 6 大信源（官媒报纸、财经电报、公司公告、博客自媒体、人气热股榜、社交热搜）全部畅通；点击可查看各源抓取条数。</li>
+        <li><strong>⚙️ 策略</strong>：随时增删你的 <strong>⭐ 固定关注清单</strong>（支持 A 股和可转债，如 <span class="mono">113710</span>），也可调整 200 股评估上限和涨幅阈值。</li>
+      </ul>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head"><span class="sec-num">02</span><h2 class="sec-title">大盘天气灯（决定今天能不能动手）</h2></div>
+      <ul>
+        <li><span class="badge b-green">🟢 绿灯 · 门槛 75 分</span> 沪深 300 与中证 1000 均站上 20 日线且两市成交 ≥ 8000 亿 → 正常寻找低位潜伏机会。</li>
+        <li><span class="badge b-yellow">🟡 黄灯 · 门槛 80 分</span> 大小盘指数分化 → 系统自动抬高门槛，精选高分标的、轻仓严守止损。</li>
+        <li><span class="badge b-red">🔴 红灯 · 门槛 85 分</span> 双指数破 20 日线或两市缩量 &lt; 8000 亿 → 极高门槛，宁缺毋滥、多看少动。</li>
+      </ul>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">4 格 KPI 与全市场数字矩阵（3 张图）</h2></div>
+      <ul>
+        <li><strong>4 步漏斗条</strong>：<span class="mono">全市场 5581 → 活跃低位池 → K线精筛 → Top 200 媒体/博客研判</span>，淘汰 ST、停牌、冷门与追高票。</li>
+        <li><strong>二维量价 × 舆情散点图（最核心）</strong>：横轴为近 5 日涨跌幅（青色底纹 <span class="mono">-2% ~ +3%</span> 为黄金低吸甜区），纵轴为 AI 综合得分（青色虚线为今日生效门槛）。<strong>直接点击任意发光散点</strong>可秒定位到该标的卡片。</li>
+      </ul>
+      <div class="diagram-box">
+        <svg viewBox="0 0 420 110" width="100%" height="auto" style="display:block">
+          <rect x="135" y="10" width="110" height="82" fill="rgba(56,189,248,0.12)" stroke="rgba(56,189,248,0.35)" stroke-dasharray="3 2"/>
+          <line x1="25" y1="32" x2="400" y2="32" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="5 3"/>
+          <text x="396" y="27" text-anchor="end" fill="#38bdf8" font-size="9" font-family="monospace">生效门槛线 (75~85分)</text>
+          <text x="190" y="23" text-anchor="middle" fill="#34d399" font-size="10" font-weight="700">★ 最佳潜伏区：低位 + 高分</text>
+          <circle cx="172" cy="28" r="5" fill="#10b981"/>
+          <circle cx="206" cy="40" r="4.5" fill="#38bdf8"/>
+          <circle cx="345" cy="72" r="4.5" fill="#fb7185"/>
+          <text x="345" y="88" text-anchor="middle" fill="#fda4af" font-size="9">右侧追高 / 过热避坑</text>
+          <text x="190" y="104" text-anchor="middle" fill="#7dd3fc" font-size="9" font-family="monospace">低吸甜区 (-2% ~ +3%)</text>
+        </svg>
+      </div>
+      <ul>
+        <li><strong>评分环形图 &amp; 主线方向能量柱</strong>：看清今天资金和新闻集中在哪些行业主线；<strong>点击任意环段或方向柱条</strong>即可直接筛选下方卡片。</li>
+        <li><strong>AI 历史 T+5 胜率 &amp; T+10 平均收益</strong>：系统用前复权价格自动核算的历史成绩单（运行满 1–2 周后显示真实样本胜率）。</li>
+      </ul>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title">4 种信号标签含义</h2></div>
+      <ul>
+        <li><span class="badge b-green">🟢 潜伏看多</span> 总分达到当日门槛且情绪未拥挤 → 重点低位候选，可按低吸区间分批。</li>
+        <li><span class="badge b-blue">🔵 发酵跟踪</span> 有政策/产业催化但分数略差或尚缺放量 → 先加观察，等回踩均线或放量确认。</li>
+        <li><span class="badge b-red">🔴 过热预警</span> 冲进东财/雪球人气榜前 20、登上微博/抖音/小红书热搜，或出现开盘爆炒临停 → <strong>反向风控红灯！没买严禁追高，已持仓建议设回落卖出止盈。</strong></li>
+        <li><span class="badge b-slate">⚪ 观望过滤</span> 催化偏弱、主业关联度低或量价尚未企稳 → 略过即可。</li>
+      </ul>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head"><span class="sec-num">05</span><h2 class="sec-title">单张标的卡片与汇通启富实操 3 步</h2></div>
+      <ul>
+        <li><strong>近 20 日迷你走势图</strong>：红涨绿跌折线 + 青色虚线 <strong>MA20</strong>。优先挑<strong>刚回踩到青色虚线附近企稳</strong>的标的，避开远离均线暴涨的票。</li>
+        <li><strong>四维得分条 &amp; 展开三层证据</strong>：官媒(40) + 产业(30) + 共识(20) + 量价(10)；展开卡片务必看红框里的 <strong>「逻辑证伪/撤退条件」</strong>。</li>
+        <li><strong>山西证券 · 汇通启富条件单标尺</strong>：发光白点为当前价，左端绿字为 <strong>硬止损（约 -4.5%）</strong>，中间蓝框为 <strong>低吸参考区间</strong>，右端红字为 <strong>止盈提示（+12%）</strong>。</li>
+      </ul>
+      <div class="callout">
+        <strong>标准实操 3 步：</strong>① 点卡片代码 <span class="mono">📋</span> 一键复制 → ② 切回 <strong>山西证券（汇通启富）</strong> 粘贴搜股并按低吸区间设买入条件单 → ③ 成交后立刻按硬止损价设好条件卖出单，平时无需盯盘！
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head"><span class="sec-num">06</span><h2 class="sec-title">15 日追踪与人工精选 Tab</h2></div>
+      <ul>
+        <li><strong>15 日追踪</strong>：所有触发「潜伏看多」的标的会自动进入 15 个交易日前复权追踪池。一旦触发 <strong>🔴 撤退预警</strong>（跌破 -4.5% 或突发减持/立案公告）坚决离场；触发 <strong>🟠 兑现提醒</strong>（涨超 +12% 或登人气榜前 10）建议启用回落卖出锁定利润。</li>
+        <li><strong>人工精选</strong>：用于展示你人工复核后推给朋友的精选标的（本地运行 <span class="mono">python scripts/curate.py add 代码 备注</span> 即可管理）。</li>
+      </ul>
+      <div class="callout warn">
+        <strong>风险提示：</strong>本看板所有评分、点位与预警均基于公开舆情与量化模型自动生成，仅作研究记录，不构成投资建议。市场有风险，请独立判断并严格执行止损纪律。
+      </div>
+    </section>
+
+    <a href="./index.html" class="footer-cta">← 返回 A股舆情数字波段雷达</a>
+    <p class="disc">A-SHARE QUANT RADAR · ZERO-CDN EDITION</p>
+  </div>
+</body>
+</html>

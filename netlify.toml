@@ -1,5 +1,5 @@
 [build]
-  command = "mkdir -p dist && cp web/index.html dist/index.html && cp -r data dist/data"
+  command = "mkdir -p dist && cp web/*.html dist/ && cp -r data dist/data"
   publish = "dist"
 
 [[headers]]

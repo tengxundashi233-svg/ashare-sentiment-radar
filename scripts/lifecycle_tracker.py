@@ -17,19 +17,43 @@ from data_sources import now_bjt
 logger = logging.getLogger("lifecycle_tracker")
 
 
+def _to_sina_symbol(code: str) -> str:
+    if code.startswith(("6", "9")):
+        return f"sh{code}"
+    if code.startswith(("8", "4")):
+        return f"bj{code}"
+    return f"sz{code}"
+
+
 def _fetch_qfq_since(code: str, start_date: str) -> Optional[pd.DataFrame]:
     """拉取从 start_date（含前5日缓冲）至今的前复权日线，避免分红除权导致收益失真。"""
+    dt = datetime.strptime(start_date, "%Y-%m-%d") - timedelta(days=5)
+    start_str = dt.strftime("%Y%m%d")
+    end_str = now_bjt().strftime("%Y%m%d")
     try:
-        dt = datetime.strptime(start_date, "%Y-%m-%d") - timedelta(days=5)
-        end_str = now_bjt().strftime("%Y%m%d")
         df = ak.stock_zh_a_hist(
             symbol=code,
             period="daily",
-            start_date=dt.strftime("%Y%m%d"),
+            start_date=start_str,
             end_date=end_str,
             adjust="qfq",
         )
         if isinstance(df, pd.DataFrame) and not df.empty:
+            df = df.sort_values("日期").reset_index(drop=True)
+            df["日期"] = df["日期"].astype(str).str[:10]
+            return df
+    except Exception as exc:
+        logger.debug("东财追踪行情失败 %s，尝试新浪兜底: %s", code, exc)
+
+    try:
+        df = ak.stock_zh_a_daily(
+            symbol=_to_sina_symbol(code),
+            start_date=start_str,
+            end_date=end_str,
+            adjust="qfq",
+        )
+        if isinstance(df, pd.DataFrame) and not df.empty:
+            df = df.rename(columns={"date": "日期", "close": "收盘"})
             df = df.sort_values("日期").reset_index(drop=True)
             df["日期"] = df["日期"].astype(str).str[:10]
             return df

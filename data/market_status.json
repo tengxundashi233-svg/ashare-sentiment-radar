@@ -1,15 +1,48 @@
 {
   "light": "yellow",
-  "label": "等待首次定时任务运行",
-  "effective_publish_score": 75,
-  "benchmarks": [],
+  "label": "大盘分化 · 精选标的",
+  "effective_publish_score": 80,
+  "benchmarks": [
+    {
+      "code": "000300",
+      "name": "沪深300",
+      "date": "2026-12-14",
+      "close": 3998.26,
+      "ma20": 4001.54,
+      "diff_pct": -0.08,
+      "above_ma20": false
+    },
+    {
+      "code": "000852",
+      "name": "中证1000",
+      "date": "2026-12-14",
+      "close": 6173.74,
+      "ma20": 6014.86,
+      "diff_pct": 2.64,
+      "above_ma20": true
+    }
+  ],
   "market_turnover_billion_cny": null,
   "market_turnover_yi_cny": null,
-  "advice": "系统初始化完成，请在 GitHub Actions 手动触发一次或等待下个交易日自动更新。",
-  "updated_at": "--",
+  "min_turnover_yi_cny": 8000.0,
+  "advice": "大小盘指数分化，门槛已适度上调，严守5%以内止损。",
+  "updated_at": "2026-12-15 11:58:36",
   "is_trading_day": true,
   "holiday_brief": "",
-  "degraded_sources": [],
-  "source_counts": {},
+  "degraded_sources": [
+    {
+      "id": "stock_popularity",
+      "name": "雪球/东财人气热股榜",
+      "error": "东财与雪球人气榜均抓取失败"
+    }
+  ],
+  "source_counts": {
+    "official_newspapers": 32,
+    "finance_wires": 20,
+    "announcements": 60,
+    "vertical_kols": 25,
+    "stock_popularity": 0,
+    "social_hotsearch": 40
+  },
   "watchlist_share_url": "https://docs.qq.com/sheet/替换为你的共享自选表链接"
 }

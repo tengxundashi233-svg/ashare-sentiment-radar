@@ -4,6 +4,7 @@ import os
 import re
 import sys
 import time
+import uuid
 from datetime import timedelta
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -40,7 +41,15 @@ class LLMClient:
         self.model = os.getenv("LLM_MODEL", "gemini-2.5-flash")
         if not api_key:
             raise EnvironmentError("缺少环境变量 LLM_API_KEY，请先配置后运行。")
-        self.client = OpenAI(api_key=api_key, base_url=base_url)
+        default_headers: Dict[str, str] = {}
+        if "opencode.ai/inference/go" in base_url:
+            session_id = os.getenv("LLM_SESSION_ID", f"radar-{uuid.uuid4().hex[:12]}")
+            default_headers["x-opencode-session"] = session_id
+        self.client = OpenAI(
+            api_key=api_key,
+            base_url=base_url,
+            default_headers=default_headers or None,
+        )
 
     @staticmethod
     def _extract_json(raw_text: str) -> Any:
@@ -149,15 +158,26 @@ def extract_macro_themes(
     return themes[:max_themes]
 
 
+def _to_sina_symbol(code: str) -> str:
+    if code.startswith(("6", "9")):
+        return f"sh{code}"
+    if code.startswith(("8", "4")):
+        return f"bj{code}"
+    return f"sz{code}"
+
+
 def _fetch_board_constituents(
     keywords: List[str],
     concept_df: pd.DataFrame,
     industry_df: pd.DataFrame,
+    sina_concept_df: Optional[pd.DataFrame] = None,
+    sina_industry_df: Optional[pd.DataFrame] = None,
+    spot_map: Optional[Dict[str, Dict[str, float]]] = None,
 ) -> List[Tuple[str, str, str]]:
     matched_stocks: Dict[str, Tuple[str, str, str]] = {}
 
-    def _match_and_pull(board_df: pd.DataFrame, is_concept: bool) -> None:
-        if board_df.empty or "板块名称" not in board_df.columns:
+    def _match_and_pull_em(board_df: pd.DataFrame, is_concept: bool) -> None:
+        if board_df is None or board_df.empty or "板块名称" not in board_df.columns:
             return
         matched_boards: List[str] = []
         for kw in keywords:
@@ -186,27 +206,117 @@ def _fetch_board_constituents(
                     if code and code not in matched_stocks:
                         matched_stocks[code] = (code, name, b_name)
             except Exception as exc:
-                logger.debug("拉取板块成分股失败 [%s]: %s", b_name, exc)
+                logger.debug("拉取东财板块成分股失败 [%s]: %s", b_name, exc)
 
-    _match_and_pull(concept_df, is_concept=True)
+    def _match_and_pull_sina(board_df: Optional[pd.DataFrame]) -> None:
+        if board_df is None or board_df.empty or "板块" not in board_df.columns or "label" not in board_df.columns:
+            return
+        matched: List[Tuple[str, str]] = []
+        seen_lbl = set()
+        for kw in keywords:
+            kw_clean = kw.strip()
+            if len(kw_clean) < 2:
+                continue
+            # 支持完整匹配和2字子词模糊匹配
+            sub_tokens = [kw_clean]
+            if len(kw_clean) >= 4:
+                sub_tokens.extend([kw_clean[:2], kw_clean[-2:]])
+            for tok in sub_tokens:
+                hits = board_df[board_df["板块"].astype(str).str.contains(tok, regex=False)]
+                for _, hrow in hits.head(2).iterrows():
+                    lbl = str(hrow["label"])
+                    b_name = str(hrow["板块"])
+                    if lbl not in seen_lbl:
+                        seen_lbl.add(lbl)
+                        matched.append((lbl, b_name))
+                if len(matched) >= 3:
+                    break
+
+        for lbl, b_name in matched[:3]:
+            try:
+                cons = ak.stock_sector_detail(sector=lbl)
+                if not isinstance(cons, pd.DataFrame) or cons.empty:
+                    continue
+                for _, row in cons.iterrows():
+                    code = normalize_stock_code(row.get("code"))
+                    name = str(row.get("name", "")).strip()
+                    if not code:
+                        continue
+                    if spot_map is not None and code not in spot_map:
+                        t_val = pd.to_numeric(row.get("amount"), errors="coerce")
+                        p_val = pd.to_numeric(row.get("trade"), errors="coerce")
+                        spot_map[code] = {
+                            "turnover": float(t_val) if pd.notna(t_val) else 0.0,
+                            "price": float(p_val) if pd.notna(p_val) else 0.0,
+                        }
+                    if code not in matched_stocks:
+                        matched_stocks[code] = (code, name, b_name)
+            except Exception as exc:
+                logger.debug("拉取新浪板块成分股失败 [%s]: %s", b_name, exc)
+
+    _match_and_pull_em(concept_df, is_concept=True)
     if len(matched_stocks) < 15:
-        _match_and_pull(industry_df, is_concept=False)
+        _match_and_pull_em(industry_df, is_concept=False)
+    if len(matched_stocks) < 10:
+        _match_and_pull_sina(sina_concept_df)
+    if len(matched_stocks) < 10:
+        _match_and_pull_sina(sina_industry_df)
     return list(matched_stocks.values())
 
 
+_EM_HIST_FAIL_COUNT = 0
+
+
 def _compute_stock_quant_metrics(code: str, lookback_days: int = 55) -> Optional[Dict[str, Any]]:
+    global _EM_HIST_FAIL_COUNT
     end_dt = now_bjt()
     start_dt = end_dt - timedelta(days=lookback_days)
-    try:
-        df = ak.stock_zh_a_hist(
-            symbol=code,
-            period="daily",
-            start_date=start_dt.strftime("%Y%m%d"),
-            end_date=end_dt.strftime("%Y%m%d"),
-            adjust="qfq",
-        )
-    except Exception:
-        return None
+    start_str = start_dt.strftime("%Y%m%d")
+    end_str = end_dt.strftime("%Y%m%d")
+    df: Optional[pd.DataFrame] = None
+    if _EM_HIST_FAIL_COUNT < 2:
+        try:
+            tmp = ak.stock_zh_a_hist(
+                symbol=code,
+                period="daily",
+                start_date=start_str,
+                end_date=end_str,
+                adjust="qfq",
+            )
+            if isinstance(tmp, pd.DataFrame) and len(tmp) >= 21:
+                df = tmp
+                _EM_HIST_FAIL_COUNT = 0
+        except Exception:
+            _EM_HIST_FAIL_COUNT += 1
+            df = None
+
+    if df is None:
+        try:
+            tmp = ak.stock_zh_a_daily(
+                symbol=_to_sina_symbol(code),
+                start_date=start_str,
+                end_date=end_str,
+                adjust="qfq",
+            )
+            if isinstance(tmp, pd.DataFrame) and len(tmp) >= 21:
+                tmp = tmp.rename(
+                    columns={
+                        "date": "日期",
+                        "open": "开盘",
+                        "high": "最高",
+                        "low": "最低",
+                        "close": "收盘",
+                        "volume": "成交量",
+                        "amount": "成交额",
+                    }
+                )
+                prev_close = pd.to_numeric(tmp["收盘"], errors="coerce").shift(1)
+                high_s = pd.to_numeric(tmp["最高"], errors="coerce")
+                low_s = pd.to_numeric(tmp["最低"], errors="coerce")
+                tmp["振幅"] = ((high_s - low_s) / prev_close * 100.0).fillna(0.0)
+                df = tmp
+        except Exception:
+            return None
 
     if not isinstance(df, pd.DataFrame) or len(df) < 21:
         return None
@@ -276,6 +386,18 @@ def quant_hard_filter(
         logger.warning("拉取东财行业板块列表失败: %s", exc)
         industry_df = pd.DataFrame()
 
+    sina_concept_df = pd.DataFrame()
+    sina_industry_df = pd.DataFrame()
+    if concept_df.empty or industry_df.empty:
+        try:
+            sina_concept_df = ak.stock_sector_spot(indicator="概念")
+        except Exception as exc:
+            logger.warning("拉取新浪概念板块列表失败: %s", exc)
+        try:
+            sina_industry_df = ak.stock_sector_spot(indicator="新浪行业")
+        except Exception as exc:
+            logger.warning("拉取新浪行业板块列表失败: %s", exc)
+
     spot_map: Dict[str, Dict[str, float]] = {}
     try:
         spot_df = ak.stock_zh_a_spot_em()
@@ -291,7 +413,7 @@ def quant_hard_filter(
                     "price": float(p_val) if pd.notna(p_val) else 0.0,
                 }
     except Exception as exc:
-        logger.warning("全市场快照预筛不可用，将直接按历史K线过滤: %s", exc)
+        logger.warning("全市场快照预筛不可用，将使用板块明细或历史K线过滤: %s", exc)
 
     final_candidates: List[Dict[str, Any]] = []
     global_seen = set()
@@ -299,7 +421,14 @@ def quant_hard_filter(
     for theme in themes:
         theme_name = theme.get("theme_name", "")
         keywords = theme.get("concept_keywords", [])
-        raw_members = _fetch_board_constituents(keywords, concept_df, industry_df)
+        raw_members = _fetch_board_constituents(
+            keywords,
+            concept_df,
+            industry_df,
+            sina_concept_df=sina_concept_df,
+            sina_industry_df=sina_industry_df,
+            spot_map=spot_map,
+        )
         logger.info("方向 [%s] 映射到 %d 只原始成分股", theme_name, len(raw_members))
 
         pre_filtered: List[Tuple[str, str, str, float]] = []

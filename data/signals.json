@@ -1,9 +1,1111 @@
 {
-  "updated_at": "--",
-  "effective_publish_score": 75,
-  "themes": [],
+  "updated_at": "2026-12-15 11:58:36",
+  "effective_publish_score": 80,
+  "themes": [
+    {
+      "theme_name": "深海科技与海洋装备",
+      "concept_keywords": [
+        "深海科技",
+        "海洋经济",
+        "海工装备"
+      ],
+      "authority_basis": "人民日报报道我国“深海勇士”号载人潜水器完成1000次下潜；财联社报道“海牛Ⅲ号”刷新世界纪录，全海深钻探装备研制取得新突破，获国家重点研发计划支持。",
+      "catalyst_summary": "深海探测与全海深钻探装备技术连续突破，提升海洋资源勘探开发能力，带动深海装备、海工配套及海洋经济产业链关注度，具备政策与技术双轮驱动的持续性。"
+    },
+    {
+      "theme_name": "AI算力与国产芯片",
+      "concept_keywords": [
+        "算力",
+        "国产芯片",
+        "AIGC"
+      ],
+      "authority_basis": "人民日报报道2026数字经济大会；财联社报道国内头部芯片企业发布新一代旗舰加速芯片，面向前沿大模型训练，甲骨文CFO称算力需求火热、订单已补回；字节旗下即梦AI上线可灵视频生成模型。",
+      "catalyst_summary": "大模型训练需求推动国产DCU与算力基础设施迭代，AI视频生成等应用加速落地，算力产业链景气度获产业数据验证，政策与产业催化共振。"
+    },
+    {
+      "theme_name": "人形机器人与固态电池",
+      "concept_keywords": [
+        "人形机器人",
+        "固态电池",
+        "减速器"
+      ],
+      "authority_basis": "财联社盘中宝显示机器人+固态电池产业链进展，谐波减速器产能稳步爬坡，与多家固态电池厂家建立合作；午评及ETF行情显示人形机器人概念股集体走强、机器人ETF领涨。",
+      "catalyst_summary": "头部厂商积极发力具身智能，谐波减速器等核心零部件产能爬坡，固态电池合作推进商业化闭环，机器人板块交易活跃度提升，产业趋势持续。"
+    },
+    {
+      "theme_name": "稀土资源整合与永磁",
+      "concept_keywords": [
+        "稀土",
+        "稀土永磁",
+        "小金属"
+      ],
+      "authority_basis": "财联社报道中国稀土集团注册资本由1亿元增至约94.7亿元，增幅约9365%。",
+      "catalyst_summary": "稀土集团资本实力大幅增强，强化行业整合与资源管控预期；稀土永磁下游覆盖机器人、新能源汽车等需求，战略资源价值与产业需求形成中期支撑。"
+    },
+    {
+      "theme_name": "汽车出口与新能源汽车",
+      "concept_keywords": [
+        "汽车整车",
+        "新能源汽车",
+        "汽车出口"
+      ],
+      "authority_basis": "人民日报产业观察刊发《中国汽车出口如何做到量价同升》；11月经济运行总体平稳、向新向优态势明显。",
+      "catalyst_summary": "汽车出口实现量价同升，海外市场拓展与新能源产业链竞争力提升形成持续催化，叠加稳增长与消费政策预期，板块具备基本面支撑。"
+    }
+  ],
   "ambush_picks": [],
   "hot_alerts": [],
-  "all_evaluated": [],
+  "all_evaluated": [
+    {
+      "code": "600845",
+      "name": "宝信软件",
+      "board": "main",
+      "matched_board": "国产软件",
+      "theme_name": "AI算力与国产芯片",
+      "locked_at": "2026-12-15 11:58",
+      "signal": "观望过滤",
+      "stage": "潜伏期",
+      "score_breakdown": {
+        "policy_authority": 32,
+        "industry_catalyst": 25,
+        "vertical_media": 13,
+        "price_position": 7,
+        "crowding_penalty": 0,
+        "total_score": 77
+      },
+      "quant": {
+        "latest_date": "2026-12-15",
+        "latest_close": 16.76,
+        "return_5d_pct": 0.48,
+        "return_20d_pct": 0.78,
+        "avg_turnover_20d_cny": 251016367.1,
+        "avg_amplitude_5d_pct": 3.44,
+        "ma20": 16.34,
+        "ma20_diff_pct": 2.57,
+        "volume_ratio": 0.55,
+        "low_10d": 16.03
+      },
+      "order_refs": {
+        "low_buy_range": [
+          16.51,
+          16.93
+        ],
+        "hard_stop_loss": 16.03,
+        "take_profit_ref": 18.77,
+        "stop_loss_pct": -4.36
+      },
+      "crowding_facts": {
+        "em_rank": null,
+        "xq_rank": null,
+        "social_hits": []
+      },
+      "one_line_verdict": "算力主题+25亿智算中心立项，贴20日线缩量低位潜伏",
+      "evidence_layers": {
+        "authority": "人民日报报道2026数字经济大会定调，财联社报道国内头部芯片企业发布新一代旗舰加速芯片、甲骨文CFO称算力订单已补回，属主题级官媒+产业权威共振，但均非公司专属政策或订单文件。",
+        "industry": "10月28日公告：拟投资宝之云华东智算中心马鞍山基地项目，总投资约25.01亿元，控股子公司安徽宝信实施，董事会已通过但尚需股东会审议；叠加12月3日钱卫东系列访谈指AI已进入钢铁全流程、数据治理成本占项目总成本的五至八成，属落地逻辑但仍在验证与推进阶段，未见新签订单或收入确认。",
+        "sentiment": "东财、雪球人气榜均无排名，微博/抖音/小红书无热搜命中，尚无散户与社交媒体扩散；20日平均成交额约2.51亿元，最新量比0.55呈缩量横盘，舆情处于低关注冷区。"
+      },
+      "evidence_links": [
+        {
+          "title": "宝信软件钱卫东：数据治理成本占项目总成本五至八成",
+          "url": "http://finance.eastmoney.com/a/202612033946377263.html"
+        },
+        {
+          "title": "宝信软件钱卫东：“用AI重新定义钢铁” 需逐步推进",
+          "url": "http://finance.eastmoney.com/a/202612033946350352.html"
+        },
+        {
+          "title": "宝信软件钱卫东：用户一般很难接受AI投资回报期超过5年",
+          "url": "http://finance.eastmoney.com/a/202612033946386644.html"
+        },
+        {
+          "title": "宝信软件钱卫东：AI已走进钢铁行业全流程，但尚未形成“全局优化”",
+          "url": "http://finance.eastmoney.com/a/202612033946386776.html"
+        }
+      ],
+      "invalidation_condition": "收盘有效跌破20日线（约16.34元）并放大放量、或跌破10日低点16.03元，即无条件按5%止损撤退；或25.01亿元马鞍山智算中心项目股东会未获通过、投资进度公告延后，则产业逻辑证伪同样退出。",
+      "risk_warning": "最大单一风险：算力催化停留在行业层面且公司量比仅0.55、20日涨幅仅0.78%，缩量横盘缺乏资金启动信号；智算中心回报周期被公司自述为3-5年，若股东会或落地进度生变，易长期阴跌沉寂。"
+    },
+    {
+      "code": "002353",
+      "name": "杰瑞股份",
+      "board": "main",
+      "matched_board": "海工装备",
+      "theme_name": "深海科技与海洋装备",
+      "locked_at": "2026-12-15 11:58",
+      "signal": "发酵跟踪",
+      "stage": "发酵期",
+      "score_breakdown": {
+        "policy_authority": 30,
+        "industry_catalyst": 18,
+        "vertical_media": 10,
+        "price_position": 6,
+        "crowding_penalty": 0,
+        "total_score": 64
+      },
+      "quant": {
+        "latest_date": "2026-12-15",
+        "latest_close": 72.74,
+        "return_5d_pct": 2.91,
+        "return_20d_pct": 4.78,
+        "avg_turnover_20d_cny": 1144279642.12,
+        "avg_amplitude_5d_pct": 5.2,
+        "ma20": 71.22,
+        "ma20_diff_pct": 2.13,
+        "volume_ratio": 0.43,
+        "low_10d": 68.7
+      },
+      "order_refs": {
+        "low_buy_range": [
+          71.65,
+          73.47
+        ],
+        "hard_stop_loss": 69.47,
+        "take_profit_ref": 81.47,
+        "stop_loss_pct": -4.5
+      },
+      "crowding_facts": {
+        "em_rank": null,
+        "xq_rank": null,
+        "social_hits": []
+      },
+      "one_line_verdict": "官媒定调深海科技，但个股关联偏弱，缩量贴线，等放量确认",
+      "evidence_layers": {
+        "authority": "人民日报报道“深海勇士”号完成1000次下潜，财联社报道“海牛Ⅲ号”刷新世界纪录并获国家重点研发计划支持，属官媒与国家重大专项层面的产业定调，权威性高，但并非全新政策首提，属持续发酵型主题。",
+        "industry": "公司层面唯一清晰证据来自油气装备：11月5日子公司收到逾181亿元项目授标函，当日涨停；12月1日董事长、副总裁首次合计增持3.96万股、成交299.21万元。三季报仅6家机构持股11.24%。互动易涉及燃气轮机、股东人数的提问均无回复，深海或海工方向的直接订单与业务披露在输入中完全缺失。",
+        "sentiment": "未见东财、雪球人气榜名次，无微博、抖音、小红书热搜记录；相关新闻多为资金流向与强势股追踪类通稿，缺乏深度解读，尚未形成小范围共识，也未出现明显的过热拥挤迹象。"
+      },
+      "evidence_links": [
+        {
+          "title": "002353，子公司收到逾181亿元项目授标函，股价昨日涨停",
+          "url": "http://finance.eastmoney.com/a/202611053923293912.html"
+        },
+        {
+          "title": "59.21亿元主力资金今日抢筹机械设备板块",
+          "url": "http://finance.eastmoney.com/a/202612083950138062.html"
+        },
+        {
+          "title": "杰瑞股份：董事长、副总裁首次合计增持股份3.96万股",
+          "url": "http://finance.eastmoney.com/a/202612013944350823.html"
+        },
+        {
+          "title": "强势股追踪 主力资金连续5日净流入119股",
+          "url": "http://finance.eastmoney.com/a/202611303942923737.html"
+        }
+      ],
+      "invalidation_condition": "若收盘价有效跌破20日均线71.22元并进一步失守10日低点68.70元，或深海科技主题后续无新增官媒催化、公司仍未披露任何海工或深海相关订单与收入，则认定该逻辑证伪并撤退。",
+      "risk_warning": "最大单一风险点是主题与基本面的脱节：公司核心业务为油气压裂装备与服务，深海科技新闻与公司收入之间缺少可验证的联系，181亿元授标函主要对应油气主业，一旦资金从主题回到业绩，情绪溢价最容易回吐。"
+    },
+    {
+      "code": "601127",
+      "name": "赛力斯",
+      "board": "main",
+      "matched_board": "华为汽车",
+      "theme_name": "汽车出口与新能源汽车",
+      "locked_at": "2026-12-15 11:56",
+      "signal": "发酵跟踪",
+      "stage": "潜伏期",
+      "score_breakdown": {
+        "policy_authority": 27,
+        "industry_catalyst": 15,
+        "vertical_media": 7,
+        "price_position": 9,
+        "crowding_penalty": 0,
+        "total_score": 58
+      },
+      "quant": {
+        "latest_date": "2026-12-14",
+        "latest_close": 41.25,
+        "return_5d_pct": 4.01,
+        "return_20d_pct": 0.49,
+        "avg_turnover_20d_cny": 548335436.15,
+        "avg_amplitude_5d_pct": 3.24,
+        "ma20": 40.42,
+        "ma20_diff_pct": 2.04,
+        "volume_ratio": 1.6,
+        "low_10d": 39.0
+      },
+      "order_refs": {
+        "low_buy_range": [
+          40.63,
+          41.66
+        ],
+        "hard_stop_loss": 39.39,
+        "take_profit_ref": 46.2,
+        "stop_loss_pct": -4.51
+      },
+      "crowding_facts": {
+        "em_rank": null,
+        "xq_rank": null,
+        "social_hits": []
+      },
+      "one_line_verdict": "行业定调叠加回购托底，但个股订单逻辑尚待验证，潜伏期跟踪。",
+      "evidence_layers": {
+        "authority": "人民日报产业观察《中国汽车出口如何做到量价同升》与11月经济运行“向新向优”共同定调汽车出口，属于官媒层面的产业肯定，但未点名个股，缺乏新政策工具或超预期增量表述。",
+        "industry": "个股层面仅有11月20日披露的累计回购1779.57万股（约9.94亿元）与12月11日互动平台“与华为长期、稳定、互信的战略合作关系”这两项表态，以及10日回购注销0.01%员工持股计划股份；这些内容属维持性信息，缺少海外订单、出口销量或新增合作等强支撑逻辑。",
+        "sentiment": "未进入东财、雪球人气榜前20，也没有微博、抖音、小红书热搜记录，社交平台没有拥挤迹象；量能温和放大至1.6倍，20日涨幅仅0.49%，市场关注度处于低位。"
+      },
+      "evidence_links": [
+        {
+          "title": "全部注销！603986，已回购超13亿元！601127，已花近10亿元",
+          "url": "http://finance.eastmoney.com/a/202611203936254428.html"
+        },
+        {
+          "title": "赛力斯：与华为是长期、稳定、互信的战略合作关系",
+          "url": "http://finance.eastmoney.com/a/202612113953524585.html"
+        },
+        {
+          "title": "赛力斯：拟回购注销10.9万股员工持股计划股份",
+          "url": "http://finance.eastmoney.com/a/202612103952564865.html"
+        },
+        {
+          "title": "赛力斯：拟回购注销11万股员工持股计划股票",
+          "url": "http://finance.eastmoney.com/a/202612103952568837.html"
+        }
+      ],
+      "invalidation_condition": "一旦有效跌破20日线40.4元且成交额萎缩至20日均量以下，或者收盘失守39.0元（10日低点，对应约5%止损位），或者问界交付与出口数据环比转弱、华为合作表述发生实质变化，就撤退离场。",
+      "risk_warning": "最大风险是主题催化只停留在行业出口层面，公司自身缺少可验证的订单或出口数据支撑；股价41.25元已低于回购最低价42.24元，回购托底预期可能失效。"
+    },
+    {
+      "code": "000625",
+      "name": "长安汽车",
+      "board": "main",
+      "matched_board": "华为汽车",
+      "theme_name": "汽车出口与新能源汽车",
+      "locked_at": "2026-12-15 11:56",
+      "signal": "观望过滤",
+      "stage": "潜伏期",
+      "score_breakdown": {
+        "policy_authority": 25,
+        "industry_catalyst": 18,
+        "vertical_media": 6,
+        "price_position": 8,
+        "crowding_penalty": 0,
+        "total_score": 57
+      },
+      "quant": {
+        "latest_date": "2026-12-14",
+        "latest_close": 6.76,
+        "return_5d_pct": 6.79,
+        "return_20d_pct": -2.17,
+        "avg_turnover_20d_cny": 316938491.6,
+        "avg_amplitude_5d_pct": 2.76,
+        "ma20": 6.55,
+        "ma20_diff_pct": 3.13,
+        "volume_ratio": 2.16,
+        "low_10d": 6.26
+      },
+      "order_refs": {
+        "low_buy_range": [
+          6.66,
+          6.83
+        ],
+        "hard_stop_loss": 6.46,
+        "take_profit_ref": 7.57,
+        "stop_loss_pct": -4.44
+      },
+      "crowding_facts": {
+        "em_rank": null,
+        "xq_rank": null,
+        "social_hits": []
+      },
+      "one_line_verdict": "近20日线温和放量，天枢科技80亿引战尚待发酵",
+      "evidence_layers": {
+        "authority": "人民日报产业观察《中国汽车出口如何做到量价同升》和11月经济向新向优定调，属于产业层面的官媒定调，有新意，但未落到具体政策工具或个股定向支持，因此给中高分而非满分。",
+        "industry": "12月14日盘后公告，天枢科技拟公开挂牌增资扩股不超过80亿元，间接控股股东和控股股东拟分别增资26亿元、3亿元；硬逻辑存在，但尚需股东会批准；公司放弃优先认缴权，公司权益会被摊薄。互动易中，公司对高管增持浮亏的质疑只回复了编码，没有实质内容；11月销量24.23万辆，同比-14.74%，前11月累计-18.43%，基本面反向。",
+        "sentiment": "东财、雪球人气榜均未入前20，微博、抖音、小红书没有热搜命中，无拥挤度惩罚；但相关报道都是东财，以及中证智能财讯的通稿式转载，没有形成深度解读共识，因此垂直媒体分偏低，这正是潜伏期特征。"
+      },
+      "evidence_links": [
+        {
+          "title": "长安汽车：全资子公司天枢科技拟增资扩股不超80亿元",
+          "url": "http://finance.eastmoney.com/a/202612143954743487.html"
+        },
+        {
+          "title": "长安汽车：子公司拟挂牌增资不超过80亿元",
+          "url": "http://finance.eastmoney.com/a/202612143954781214.html"
+        },
+        {
+          "title": "长安汽车：全资子公司天枢科技拟公开挂牌增资扩股不超80亿元",
+          "url": "http://finance.eastmoney.com/a/202612143955054521.html"
+        },
+        {
+          "title": "长安汽车：执行副总裁张晓宇辞任 贺刚接任",
+          "url": "http://finance.eastmoney.com/a/202612023945532962.html"
+        }
+      ],
+      "invalidation_condition": "若天枢科技增资挂牌未获股东会通过、流拍或最终引战估值明显低于预期，强化逻辑即被证伪；交易上，收盘有效跌破20日线6.55元且量能萎缩，应无条件撤退；任何情况下，亏损达买入价5%时止损。",
+      "risk_warning": "最大单一风险是基本面与题材背离：11月销量同比降14.74%、前11个月累计降18.43%，民用车基本盘持续下滑，若销量数据不能改善，天枢科技引战这一一次性事件无法单独支撑中期估值。"
+    },
+    {
+      "code": "002050",
+      "name": "三花智控",
+      "board": "main",
+      "matched_board": "华为汽车",
+      "theme_name": "汽车出口与新能源汽车",
+      "locked_at": "2026-12-15 11:57",
+      "signal": "发酵跟踪",
+      "stage": "发酵期",
+      "score_breakdown": {
+        "policy_authority": 27,
+        "industry_catalyst": 14,
+        "vertical_media": 6,
+        "price_position": 7,
+        "crowding_penalty": 0,
+        "total_score": 54
+      },
+      "quant": {
+        "latest_date": "2026-12-14",
+        "latest_close": 33.96,
+        "return_5d_pct": 6.39,
+        "return_20d_pct": 0.98,
+        "avg_turnover_20d_cny": 2109475907.55,
+        "avg_amplitude_5d_pct": 4.25,
+        "ma20": 33.3,
+        "ma20_diff_pct": 1.98,
+        "volume_ratio": 0.8,
+        "low_10d": 31.43
+      },
+      "order_refs": {
+        "low_buy_range": [
+          33.45,
+          34.3
+        ],
+        "hard_stop_loss": 32.43,
+        "take_profit_ref": 38.04,
+        "stop_loss_pct": -4.51
+      },
+      "crowding_facts": {
+        "em_rank": null,
+        "xq_rank": null,
+        "social_hits": []
+      },
+      "one_line_verdict": "官媒定调汽车出口链，贴20日线但缺个股硬逻辑",
+      "evidence_layers": {
+        "authority": "人民日报产业观察刊发《中国汽车出口如何做到量价同升》，并称11月经济运行总体平稳、向新向优，按板块定调属于中高权重；但定位是产业报道，不是新政策文件或部委细则，也缺少直接的补贴、准入类兑现，因此扣分至27。",
+        "industry": "新闻信号只出现在ETF权重股播报中：智能汽车ETF、家电ETF、家居家电ETF都因为三花智控是前十大权重股而提到它；行业层面另有比亚迪11月销量突破50万辆、家电出口高增、会议强调稳定房地产和扩大内需。公司自身notices为空，互动易上关于分红、具身智能与执行器自研、外采及产能、收购微光股份的提问全部没有回复。也就是说，公司层面没有明确、可核实的逻辑支撑，行业催化只能算间接受益，因此给14。",
+        "sentiment": "没有东方财富、雪球人气榜排名，也没有微博、抖音、小红书热搜命中，拥挤度为0；但也没有出现情绪扩散。现有解读都是指数成分股被动提及的数据型稿件，以及季度机构持仓披露（116家机构合计45.25%），属于机构重仓型存量持仓，没有财经深度解读形成小范围共识，因此给6分。"
+      },
+      "evidence_links": [
+        {
+          "title": "财中ETF风向标｜智能汽车ETF易方达516590今日涨1.80%，比亚迪002594)11月销量突破50万辆",
+          "url": "http://finance.eastmoney.com/a/202612143954695939.html"
+        },
+        {
+          "title": "财中ETF风向标｜家电出口高增与渠道零售转型共振，家电ETF华宝(159176)今日上涨1.12%",
+          "url": "http://finance.eastmoney.com/a/202612083950330659.html"
+        },
+        {
+          "title": "财中ETF风向标｜家电ETF国泰(159996)今日跌1.61%，四川长虹(600839)跌停拖累板块",
+          "url": "http://finance.eastmoney.com/a/202612093951110255.html"
+        },
+        {
+          "title": "机构风向标 | 三花智控0020502026年三季度已披露前十大机构累计持仓占比43.21%",
+          "url": "http://finance.eastmoney.com/a/202610293913389657.html"
+        }
+      ],
+      "invalidation_condition": "如果收盘价跌破20日均线33.3元（当前仅高出1.98%），则无条件撤退；或者5日涨幅6.39%在成交量比0.8的低量下持续背离，板块指数连续3个交易日跑输沪指，有人气榜或热搜上榜记录，就立即转为过热预警并离场；如果后续互动易或公告明确表示具身智能、执行器总成没有实质产能与订单进展，也视为逻辑证伪。",
+      "risk_warning": "最大单一风险：催化全部来自板块层面的官媒定调，而公司没有任何公告或互动易回复提及自身订单、产能或机器人业务；机构合计持仓已达45.25%、116家机构重仓，因此存在预期一致后集中减仓的压力。缩量上涨且5日波动幅度4.25%，容易在板块降温时先被当作权重股减仓。"
+    },
+    {
+      "code": "601633",
+      "name": "长城汽车",
+      "board": "main",
+      "matched_board": "固态电池",
+      "theme_name": "人形机器人与固态电池",
+      "locked_at": "2026-12-15 11:55",
+      "signal": "发酵跟踪",
+      "stage": "发酵期",
+      "score_breakdown": {
+        "policy_authority": 18,
+        "industry_catalyst": 20,
+        "vertical_media": 6,
+        "price_position": 8,
+        "crowding_penalty": 0,
+        "total_score": 52
+      },
+      "quant": {
+        "latest_date": "2026-12-15",
+        "latest_close": 12.59,
+        "return_5d_pct": 3.88,
+        "return_20d_pct": -3.67,
+        "avg_turnover_20d_cny": 328942785.25,
+        "avg_amplitude_5d_pct": 4.15,
+        "ma20": 12.38,
+        "ma20_diff_pct": 1.7,
+        "volume_ratio": 1.79,
+        "low_10d": 11.12
+      },
+      "order_refs": {
+        "low_buy_range": [
+          12.4,
+          12.72
+        ],
+        "hard_stop_loss": 12.02,
+        "take_profit_ref": 14.1,
+        "stop_loss_pct": -4.53
+      },
+      "crowding_facts": {
+        "em_rank": null,
+        "xq_rank": null,
+        "social_hits": []
+      },
+      "one_line_verdict": "补贴利好驱动涨停，但固态电池/机器人关联弱，跟踪不追高",
+      "evidence_layers": {
+        "authority": "财联社盘中宝及午评提及人形机器人与固态电池产业链进展，但非官媒或政策定调，权威层级中等。",
+        "industry": "公司公告收到海外税收政策补贴约41.74亿元，占最近一期经审计归母净利润42.31%，属硬利好；但未披露固态电池或机器人实质业务进展，主题关联度弱。",
+        "sentiment": "12月14日汽车整车板块反弹，长城汽车涨停、港股大涨，媒体多聚焦涨停与补贴；未进东财/雪球人气前20，无泛社交热搜。当前量比1.79、贴近20日线，尚属温和放量。"
+      },
+      "evidence_links": [
+        {
+          "title": "601633，强势涨停！汽车板块，爆发！",
+          "url": "http://finance.eastmoney.com/a/202612143954526373.html"
+        },
+        {
+          "title": "逾41亿元！601633，收到海外税收政策补贴",
+          "url": "http://finance.eastmoney.com/a/202612113953905776.html"
+        },
+        {
+          "title": "意外利好！长城汽车，涨停！",
+          "url": "http://finance.eastmoney.com/a/202612143954518358.html"
+        },
+        {
+          "title": "中证转债指数收跌0.32%，114只可转债收涨",
+          "url": "http://finance.eastmoney.com/a/202612143954674432.html"
+        }
+      ],
+      "invalidation_condition": "若补贴利好消化后股价跌破20日线（约12.38元）且无固态电池/机器人实质公告，则逻辑证伪并撤退。",
+      "risk_warning": "最大风险是主题关联度低，涨停后情绪回落，且补贴属一次性收益不可持续。"
+    },
+    {
+      "code": "600150",
+      "name": "中国船舶",
+      "board": "main",
+      "matched_board": "海工装备",
+      "theme_name": "深海科技与海洋装备",
+      "locked_at": "2026-12-15 11:57",
+      "signal": "发酵跟踪",
+      "stage": "潜伏期",
+      "score_breakdown": {
+        "policy_authority": 30,
+        "industry_catalyst": 9,
+        "vertical_media": 5,
+        "price_position": 6,
+        "crowding_penalty": 0,
+        "total_score": 50
+      },
+      "quant": {
+        "latest_date": "2026-12-15",
+        "latest_close": 36.13,
+        "return_5d_pct": 0.5,
+        "return_20d_pct": 6.33,
+        "avg_turnover_20d_cny": 2305747888.7,
+        "avg_amplitude_5d_pct": 2.52,
+        "ma20": 35.45,
+        "ma20_diff_pct": 1.92,
+        "volume_ratio": 0.51,
+        "low_10d": 34.6
+      },
+      "order_refs": {
+        "low_buy_range": [
+          35.59,
+          36.49
+        ],
+        "hard_stop_loss": 34.6,
+        "take_profit_ref": 40.47,
+        "stop_loss_pct": -4.23
+      },
+      "crowding_facts": {
+        "em_rank": null,
+        "xq_rank": null,
+        "social_hits": []
+      },
+      "one_line_verdict": "深海科技获官媒和国家级项目支持，但个股缺少明确利好事件，缩量贴近20日线，待增量确认后再介入",
+      "evidence_layers": {
+        "authority": "人民日报报道“深海勇士”号完成1000次下潜；财联社报道“海牛Ⅲ号”刷新世界纪录，且其获国家重点研发计划支持，官媒定调强、新意中上，但属于科技突破，并非针对公司的产业政策或订单",
+        "industry": "公司公告和互动易均没有相关信息，新闻仅为融资客净买入榜、国产航母和中船系概念的资金流快报以及中证快报提及的概念股，因此缺少可验证的公司明确逻辑，向公司传导的链条较弱",
+        "sentiment": "未进入东方财富、雪球人气榜，也没有微博、抖音、小红书热搜，无过热拥挤，同时也没有形成深度解读类垂直媒体共识"
+      },
+      "evidence_links": [
+        {
+          "title": "10股受融资客青睐，净买入超亿元",
+          "url": "http://finance.eastmoney.com/a/202612143954484667.html"
+        },
+        {
+          "title": "15股获融资客逆市净买入超亿元",
+          "url": "http://finance.eastmoney.com/a/202612103952096519.html"
+        },
+        {
+          "title": "国产航母概念涨4.83%，主力资金净流入27股",
+          "url": "http://finance.eastmoney.com/a/202612083950086154.html"
+        },
+        {
+          "title": "【中证快报】12月10日中证投资资讯",
+          "url": "http://finance.eastmoney.com/a/202612103952692323.html"
+        }
+      ],
+      "invalidation_condition": "若股价跌破20日线（约35.45元），并且深海科技方向连续5个交易日没有新增官媒报道或国家重点研发计划节点消息，就视为主题降温并退出；买入仓位触及5%止损（约34.3元附近）时无条件离场。",
+      "risk_warning": "该主题属于技术突破驱动的间接受益，中国船舶的业绩与深海探测、全海深钻探装备之间缺少直接订单传导，一旦资金流类概念炒作退潮，股价容易回吐涨幅。"
+    },
+    {
+      "code": "600685",
+      "name": "中船防务",
+      "board": "main",
+      "matched_board": "海工装备",
+      "theme_name": "深海科技与海洋装备",
+      "locked_at": "2026-12-15 11:56",
+      "signal": "发酵跟踪",
+      "stage": "发酵期",
+      "score_breakdown": {
+        "policy_authority": 30,
+        "industry_catalyst": 8,
+        "vertical_media": 4,
+        "price_position": 6,
+        "crowding_penalty": 0,
+        "total_score": 48
+      },
+      "quant": {
+        "latest_date": "2026-12-15",
+        "latest_close": 24.31,
+        "return_5d_pct": -0.61,
+        "return_20d_pct": 1.5,
+        "avg_turnover_20d_cny": 199118683.05,
+        "avg_amplitude_5d_pct": 1.93,
+        "ma20": 23.95,
+        "ma20_diff_pct": 1.49,
+        "volume_ratio": 0.51,
+        "low_10d": 23.62
+      },
+      "order_refs": {
+        "low_buy_range": [
+          23.95,
+          24.55
+        ],
+        "hard_stop_loss": 23.62,
+        "take_profit_ref": 27.23,
+        "stop_loss_pct": -2.84
+      },
+      "crowding_facts": {
+        "em_rank": null,
+        "xq_rank": null,
+        "social_hits": []
+      },
+      "one_line_verdict": "主题有官媒背书，但个股无实质相关证据、缩量，只跟踪不介入",
+      "evidence_layers": {
+        "authority": "人民日报报道深海勇士号完成1000次下潜、财联社报道海牛Ⅲ号刷新世界纪录且获国家重点研发计划支持，属国家级技术进展的官媒背书，但与具体产业订单的衔接尚未出现。",
+        "industry": "公司无公告、无互动易回复，5条新闻均为中船系、国产航母概念资金流向的复盘式列表，中船防务仅以代码形式出现在末尾，未提供订单、产能或深海装备业务的实质依据，无法确认基本面驱动。",
+        "sentiment": "无东财、雪球人气榜排名，无泛社交热搜，拥挤度为零；20日换手资金约1.99亿、量比0.51，属缩量横盘，主题热度尚未传导至个股交易层面。"
+      },
+      "evidence_links": [
+        {
+          "title": "国产航母概念涨4.83%，主力资金净流入27股",
+          "url": "http://finance.eastmoney.com/a/202612083950086154.html"
+        },
+        {
+          "title": "中船系概念涨5.06%，主力资金净流入5股",
+          "url": "http://finance.eastmoney.com/a/202612033946583961.html"
+        },
+        {
+          "title": "中船系概念涨1.09%，主力资金净流入8股",
+          "url": "http://finance.eastmoney.com/a/202611123929684652.html"
+        },
+        {
+          "title": "中船系概念下跌0.51%，主力资金净流出9股",
+          "url": "http://finance.eastmoney.com/a/202611103927340540.html"
+        }
+      ],
+      "invalidation_condition": "若后续两周内未出现深海科技新增政策、招标订单或公司自身公告/互动易确认深海装备业务关联，或股价有效跌破20日线23.95并击穿10日低点23.62，则视为仅有概念、无实际支撑，退出观察。",
+      "risk_warning": "最大风险是主题概念与被标记标的之间的业务关联无法验证，股价可能纯粹跟随中船系资金轮动，缩量下支撑有限。"
+    },
+    {
+      "code": "300450",
+      "name": "先导智能",
+      "board": "chinext",
+      "matched_board": "固态电池",
+      "theme_name": "人形机器人与固态电池",
+      "locked_at": "2026-12-15 11:55",
+      "signal": "发酵跟踪",
+      "stage": "发酵期",
+      "score_breakdown": {
+        "policy_authority": 22,
+        "industry_catalyst": 12,
+        "vertical_media": 4,
+        "price_position": 8,
+        "crowding_penalty": 0,
+        "total_score": 46
+      },
+      "quant": {
+        "latest_date": "2026-12-14",
+        "latest_close": 28.04,
+        "return_5d_pct": 3.32,
+        "return_20d_pct": -6.0,
+        "avg_turnover_20d_cny": 968506332.2,
+        "avg_amplitude_5d_pct": 3.19,
+        "ma20": 27.62,
+        "ma20_diff_pct": 1.51,
+        "volume_ratio": 1.39,
+        "low_10d": 26.66
+      },
+      "order_refs": {
+        "low_buy_range": [
+          27.62,
+          28.32
+        ],
+        "hard_stop_loss": 26.78,
+        "take_profit_ref": 31.4,
+        "stop_loss_pct": -4.49
+      },
+      "crowding_facts": {
+        "em_rank": null,
+        "xq_rank": null,
+        "social_hits": []
+      },
+      "one_line_verdict": "板块情绪发酵、个股贴近20日线，但公司层面只有回购、缺少实锤公告",
+      "evidence_layers": {
+        "authority": "财联社盘中宝及午评、ETF行情提到机器人与固态电池产业链进展，属于媒体层面的产业跟踪，不是顶层政策定调，权威性和新意中等",
+        "industry": "公司公告只看到港股回购累进626万股（11月26—27日披露），互动易中关于固态电池设备订单和出口的三条提问都没有答复，没有看到设备订单、中标或业绩维度的明确公告；相关新闻多为PET铜箔、电力设备和MLCC资金流，以净流出为主",
+        "sentiment": "东财、雪球人气榜均无排名，微博、抖音、小红书也没有热搜命中，交易活跃度主要体现在板块ETF上，个股尚未被广泛关注，没有因过热被扣分"
+      },
+      "evidence_links": [
+        {
+          "title": "PET铜箔概念下跌6.15%，主力资金净流出36股",
+          "url": "http://finance.eastmoney.com/a/202612043947737437.html"
+        },
+        {
+          "title": "先导智能已回购626万股",
+          "url": "http://finance.eastmoney.com/a/202611273941491110.html"
+        },
+        {
+          "title": "14.76亿元资金今日流出电力设备股",
+          "url": "http://finance.eastmoney.com/a/202612023945408086.html"
+        },
+        {
+          "title": "18.99亿主力资金净流入，MLCC概念涨2.17%",
+          "url": "http://finance.eastmoney.com/a/202612013944073175.html"
+        }
+      ],
+      "invalidation_condition": "收盘跌破10日低点26.66，或连续2日收在MA20（27.62）下方且量能萎缩至20日均额0.7倍以下，即视为业态跟随失败，应无条件止损撤退；若后续互动易或公告仍无固态电池设备订单层面的实质确认，也不加仓",
+      "risk_warning": "最大风险是主题催化只停留在行业媒体转述层面，公司固态电池设备的订单和收入占比没有可验证披露，情绪回落时估值缺乏支撑"
+    },
+    {
+      "code": "600588",
+      "name": "用友网络",
+      "board": "main",
+      "matched_board": "国产软件",
+      "theme_name": "AI算力与国产芯片",
+      "locked_at": "2026-12-15 11:58",
+      "signal": "观望过滤",
+      "stage": "潜伏期",
+      "score_breakdown": {
+        "policy_authority": 26,
+        "industry_catalyst": 8,
+        "vertical_media": 4,
+        "price_position": 6,
+        "crowding_penalty": 0,
+        "total_score": 44
+      },
+      "quant": {
+        "latest_date": "2026-12-15",
+        "latest_close": 8.21,
+        "return_5d_pct": -6.49,
+        "return_20d_pct": -4.42,
+        "avg_turnover_20d_cny": 418032710.3,
+        "avg_amplitude_5d_pct": 3.92,
+        "ma20": 8.35,
+        "ma20_diff_pct": -1.65,
+        "volume_ratio": 1.03,
+        "low_10d": 8.02
+      },
+      "order_refs": {
+        "low_buy_range": [
+          8.09,
+          8.29
+        ],
+        "hard_stop_loss": 8.02,
+        "take_profit_ref": 9.2,
+        "stop_loss_pct": -2.31
+      },
+      "crowding_facts": {
+        "em_rank": null,
+        "xq_rank": null,
+        "social_hits": []
+      },
+      "one_line_verdict": "政策题材在算力芯片，公司没有自身催化，只靠统计文章罗列罗列",
+      "evidence_layers": {
+        "authority": "人民日报报道2026数字经济大会、财联社报道头部芯片企业新一代加速芯片，权威程度较高；但这是算力芯片层次的定调，并不直接覆盖用友网络所在的国产软件与信创领域。",
+        "industry": "公告栏和互动易均为空；5条新闻都属于行业资金流向与概念涨幅统计，用友网络只是其中一行数字，没有出现公司自身的订单、业绩或算力相关公告，因此作为业务依据的力度基本缺失。",
+        "sentiment": "东财、雪球人气榜都没有上榜，微博、抖音、小红书热搜零命中；股价5日跌6.49%，位于20日线下方1.65%，成交量比1.03，没有明显放量，也没有形成舆情共识。"
+      },
+      "evidence_links": [
+        {
+          "title": "计算机行业今日净流入资金25.29亿元，润和软件等14股净流入资金超亿元",
+          "url": "http://finance.eastmoney.com/a/202611303942908588.html"
+        },
+        {
+          "title": "华为鲲鹏概念涨5.41%,主力资金净流入这些股",
+          "url": "http://finance.eastmoney.com/a/202612023945402850.html"
+        },
+        {
+          "title": "62.00亿主力资金净流入 信创概念涨4.58%",
+          "url": "http://finance.eastmoney.com/a/202612023945747764.html"
+        },
+        {
+          "title": "用友网络：控股股东解押6300万股 占总股本1.84%",
+          "url": "http://finance.eastmoney.com/a/202611093926260243.html"
+        }
+      ],
+      "invalidation_condition": "收盘跌破10日低点8.02（近10日最低）即无条件止损；或其后连续3个交易日信创概念或华为鲲鹏概念的主力资金净流入转为净流出、公司仍未出现任何公告或互动易回应，则视为题材溢出逻辑未成立，放弃跟踪。",
+      "risk_warning": "最大风险：主体业务与AI算力、国产芯片主线关联弱，股价支撑只靠资金流统计类的报道，题材资金退潮时可能率先回吐，且5日跑输指数，趋势已走弱。"
+    },
+    {
+      "code": "000630",
+      "name": "铜陵有色",
+      "board": "main",
+      "matched_board": "循环经济",
+      "theme_name": "深海科技与海洋装备",
+      "locked_at": "2026-12-15 11:57",
+      "signal": "观望过滤",
+      "stage": "潜伏期",
+      "score_breakdown": {
+        "policy_authority": 30,
+        "industry_catalyst": 4,
+        "vertical_media": 3,
+        "price_position": 6,
+        "crowding_penalty": 0,
+        "total_score": 43
+      },
+      "quant": {
+        "latest_date": "2026-12-15",
+        "latest_close": 4.43,
+        "return_5d_pct": -1.12,
+        "return_20d_pct": -3.49,
+        "avg_turnover_20d_cny": 641681427.1,
+        "avg_amplitude_5d_pct": 2.03,
+        "ma20": 4.39,
+        "ma20_diff_pct": 0.88,
+        "volume_ratio": 0.5,
+        "low_10d": 4.28
+      },
+      "order_refs": {
+        "low_buy_range": [
+          4.36,
+          4.47
+        ],
+        "hard_stop_loss": 4.28,
+        "take_profit_ref": 4.96,
+        "stop_loss_pct": -3.39
+      },
+      "crowding_facts": {
+        "em_rank": null,
+        "xq_rank": null,
+        "social_hits": []
+      },
+      "one_line_verdict": "深海科技题材有权威定调，公司缺少硬性关联，因此只观察不参与",
+      "evidence_layers": {
+        "authority": "人民日报报道“深海勇士”号完成1000次下潜，财联社报道“海牛Ⅲ号”刷新全海深钻探纪录并获国家重点研发计划支持；对题材的权威定调较强，但题材依托的是国家级技术突破，并非铜陵有色个股。",
+        "industry": "个股层面没有提供任何深海支撑：公告列表为空；互动易只有电子级硫酸提纯、回购分红等与海洋装备无关的问答；新闻只涉及有色金属资金流向日报、厄尔尼诺对厄瓜多尔米拉多铜矿的影响和航空发动机概念资金流，均不能构成硬性逻辑依据。",
+        "sentiment": "东财与雪球人气榜均未入榜，微博、抖音、小红书无热搜记录，题材在个股上的舆情尚未形成扩散，也不存在拥挤风险，但也说明没有资金愿意提前布局的证据；近5日跌1.12%、量比0.5，属于缩量下移。"
+      },
+      "evidence_links": [
+        {
+          "title": "有色金属行业12月11日资金流向日报",
+          "url": "http://finance.eastmoney.com/a/202612113953581411.html"
+        },
+        {
+          "title": "有色金属行业12月8日资金流向日报",
+          "url": "http://finance.eastmoney.com/a/202612083950314028.html"
+        },
+        {
+          "title": "厄尔尼诺搅动A股：农业、矿业、电力多条产业链生变，多家上市公司对外回应",
+          "url": "http://finance.eastmoney.com/a/202612113953397127.html"
+        },
+        {
+          "title": "15.08亿主力资金净流入，航空发动机概念涨6.00%",
+          "url": "http://finance.eastmoney.com/a/202612083950082779.html"
+        }
+      ],
+      "invalidation_condition": "若公司在互动易或公告中明确回应没有深海装备、海洋工程相关业务或订单，或股价跌破10日低点4.28元且量能持续萎缩（量比<0.8），则彻底放弃该题材联想并移出观察池。",
+      "risk_warning": "最大风险是“题材与主业无关”：铜陵有色的主业是铜冶炼和铜矿，深海概念只是循环经济标签下的联想，一旦题材降温，资金会最先撤出这种关联弱的标的，5%止损容易被跳空缺口直接跌破。"
+    },
+    {
+      "code": "600536",
+      "name": "中国软件",
+      "board": "main",
+      "matched_board": "国产软件",
+      "theme_name": "AI算力与国产芯片",
+      "locked_at": "2026-12-15 11:57",
+      "signal": "观望过滤",
+      "stage": "潜伏期",
+      "score_breakdown": {
+        "policy_authority": 22,
+        "industry_catalyst": 10,
+        "vertical_media": 4,
+        "price_position": 5,
+        "crowding_penalty": 0,
+        "total_score": 41
+      },
+      "quant": {
+        "latest_date": "2026-12-15",
+        "latest_close": 29.24,
+        "return_5d_pct": -4.72,
+        "return_20d_pct": 2.38,
+        "avg_turnover_20d_cny": 557251743.2,
+        "avg_amplitude_5d_pct": 3.62,
+        "ma20": 28.87,
+        "ma20_diff_pct": 1.29,
+        "volume_ratio": 0.42,
+        "low_10d": 28.56
+      },
+      "order_refs": {
+        "low_buy_range": [
+          28.8,
+          29.53
+        ],
+        "hard_stop_loss": 28.56,
+        "take_profit_ref": 32.75,
+        "stop_loss_pct": -2.33
+      },
+      "crowding_facts": {
+        "em_rank": null,
+        "xq_rank": null,
+        "social_hits": []
+      },
+      "one_line_verdict": "主题热度高但该股无实际催化；缩量贴近20日线，宜等公告验证",
+      "evidence_layers": {
+        "authority": "人民日报报道数字经济大会，财联社报道国产旗舰加速芯片，甲骨文称算力需求火热；这些仅为行业整体背书，未具体指向600536。",
+        "industry": "公司公告、互动易均无记录；近期涉该股5条新闻都属于电子身份证、华为欧拉、国产操作系统的概念资金流向榜单。中国软件只出现在主力净流出名单末尾，未见订单、中标、新品等实际业务支撑。",
+        "sentiment": "未进入东财、雪球人气榜前20，也没有微博、抖音、小红书热搜，炒作拥挤度很低；但5日跌幅4.72%，量比0.42，持续缩量，主力资金连续净流出，情绪面偏弱。"
+      },
+      "evidence_links": [
+        {
+          "title": "电子身份证概念下跌1.06%，主力资金净流出23股",
+          "url": "http://finance.eastmoney.com/a/202612143954735728.html"
+        },
+        {
+          "title": "华为欧拉概念下跌2.78%，主力资金净流出35股",
+          "url": "http://finance.eastmoney.com/a/202612113953580975.html"
+        },
+        {
+          "title": "电子身份证概念涨1.57%，主力资金净流入这些股",
+          "url": "http://finance.eastmoney.com/a/202612093951212388.html"
+        },
+        {
+          "title": "国产操作系统概念上涨0.45%，8股主力资金净流入超亿元",
+          "url": "http://finance.eastmoney.com/a/202612093951211815.html"
+        }
+      ],
+      "invalidation_condition": "若放量跌破10日低点28.56且3个交易日内未收复20日线28.87，或此后仍无任何信创订单或产品类公告落地，即证伪该股与本轮算力主题的关联，放弃跟踪。",
+      "risk_warning": "最大风险是该股被错误归入AI算力题材：本轮驱动来自芯片与训练算力，公司主业为软件与信创，题材与基本面不匹配；跟涨后易快速回吐，缩量贴近20日线也可能是下跌中继。"
+    },
+    {
+      "code": "600089",
+      "name": "特变电工",
+      "board": "main",
+      "matched_board": "新能源",
+      "theme_name": "汽车出口与新能源汽车",
+      "locked_at": "2026-12-15 11:56",
+      "signal": "观望过滤",
+      "stage": "潜伏期",
+      "score_breakdown": {
+        "policy_authority": 14,
+        "industry_catalyst": 8,
+        "vertical_media": 5,
+        "price_position": 9,
+        "crowding_penalty": 0,
+        "total_score": 36
+      },
+      "quant": {
+        "latest_date": "2026-12-14",
+        "latest_close": 18.57,
+        "return_5d_pct": 2.82,
+        "return_20d_pct": 2.03,
+        "avg_turnover_20d_cny": 910061543.25,
+        "avg_amplitude_5d_pct": 1.96,
+        "ma20": 18.24,
+        "ma20_diff_pct": 1.83,
+        "volume_ratio": 1.92,
+        "low_10d": 17.8
+      },
+      "order_refs": {
+        "low_buy_range": [
+          18.29,
+          18.76
+        ],
+        "hard_stop_loss": 17.8,
+        "take_profit_ref": 20.8,
+        "stop_loss_pct": -4.15
+      },
+      "crowding_facts": {
+        "em_rank": null,
+        "xq_rank": null,
+        "social_hits": []
+      },
+      "one_line_verdict": "政策主题与主业错配，仅资金面躁动，暂观察",
+      "evidence_layers": {
+        "authority": "人民日报《中国汽车出口如何做到量价同升》与11月经济运行向新向优为汽车出口及产业链提供宏观定调；但该定调未直接落在特变电工的电网设备主业，政策映射属于间接弱关联。",
+        "industry": "公告为空、互动易为空，没有任何订单、产能或客户方面的硬性信息；现有新闻只是“电网设备ETF涨1.83%”“柔性直流输电概念涨2.46%”“抽水蓄能概念涨2.03%”等主力资金流入榜和ETF成分股表现，属于盘面数据，不能构成产业逻辑支撑。",
+        "sentiment": "东财、雪球人气榜均未入榜，微博、抖音和小红书均无热搜记录，说明尚无散户拥挤；但正因没有热度，新闻也只停留在资金榜快讯层面，既没有形成小范围深度共识，也没有催化扩散的路径。"
+      },
+      "evidence_links": [
+        {
+          "title": "财中ETF风向标｜电网设备ETF广发(159320今日涨1.83%，华为称AIDC供电带动算力用电需求增长",
+          "url": "http://finance.eastmoney.com/a/202612143954656112.html"
+        },
+        {
+          "title": "电力设备行业资金流入榜：宁德时代、顺钠股份等净流入资金居前",
+          "url": "http://finance.eastmoney.com/a/202612143954734067.html"
+        },
+        {
+          "title": "柔性直流输电概念上涨2.46%，5股主力资金净流入超亿元",
+          "url": "http://finance.eastmoney.com/a/202612143954744389.html"
+        },
+        {
+          "title": "抽水蓄能概念涨2.03%，主力资金净流入这些股",
+          "url": "http://finance.eastmoney.com/a/202612143954744476.html"
+        }
+      ],
+      "invalidation_condition": "若股价收盘跌破20日均线18.24元，或跌破近10日低点17.80元，同时成交额萎缩至20日均值9.1亿元以下，应无条件撤退；若两周内仍无公司层面订单、中标或业绩类公告，应视为主题错配直接放弃。",
+      "risk_warning": "最大风险是主题与主业错配：政策讲的是汽车出口，资金炒的是电网设备概念，这种联动缺乏基本面支撑；一旦资金榜上的热度消退，股价可能快速回落至均值附近。"
+    },
+    {
+      "code": "300276",
+      "name": "三丰智能",
+      "board": "chinext",
+      "matched_board": "机器人概念",
+      "theme_name": "人形机器人与固态电池",
+      "locked_at": "2026-12-15 11:56",
+      "signal": "观望过滤",
+      "stage": "潜伏期",
+      "score_breakdown": {
+        "policy_authority": 12,
+        "industry_catalyst": 8,
+        "vertical_media": 7,
+        "price_position": 8,
+        "crowding_penalty": 0,
+        "total_score": 35
+      },
+      "quant": {
+        "latest_date": "2026-12-15",
+        "latest_close": 5.8,
+        "return_5d_pct": 3.94,
+        "return_20d_pct": -1.86,
+        "avg_turnover_20d_cny": 208051430.05,
+        "avg_amplitude_5d_pct": 4.94,
+        "ma20": 5.58,
+        "ma20_diff_pct": 3.89,
+        "volume_ratio": 1.59,
+        "low_10d": 5.28
+      },
+      "order_refs": {
+        "low_buy_range": [
+          5.71,
+          5.86
+        ],
+        "hard_stop_loss": 5.54,
+        "take_profit_ref": 6.5,
+        "stop_loss_pct": -4.48
+      },
+      "crowding_facts": {
+        "em_rank": null,
+        "xq_rank": null,
+        "social_hits": []
+      },
+      "one_line_verdict": "题材仅行业级传导、无公司硬证据，叠加董事被留置，先观望",
+      "evidence_layers": {
+        "authority": "财联社盘中宝及午评提及机器人、固态电池产业链进展和机器人ETF领涨，这属于财经媒体跟踪，未见官媒或政策层面新定调。",
+        "industry": "公告为空，3条互动易提问均未获回复，谐波减速器产能爬坡、固态电池合作仅停留在行业层面，公司自身无可验证的订单或产能证据；外部新闻主线是11月董事吴建军被立案调查并留置，属治理风险事件，且机构持仓仅5家、占比5.38%。",
+        "sentiment": "东财、雪球人气榜均未进前20，无微博、抖音、小红书热搜，暂未拥挤；股价距20日线高3.89%，量比1.59，属温和放量，20日收益仍为-1.86%，未形成趋势。"
+      },
+      "evidence_links": [
+        {
+          "title": "300276董事，被立案调查并留置",
+          "url": "http://finance.eastmoney.com/a/202611173933013969.html"
+        },
+        {
+          "title": "董事被留置！300276，大幅低开后反弹",
+          "url": "http://finance.eastmoney.com/a/202611183933808036.html"
+        },
+        {
+          "title": "300276，董事被立案调查、实施留置",
+          "url": "http://finance.eastmoney.com/a/202611173933027156.html"
+        },
+        {
+          "title": "机构风向标 | 三丰智能3002762026年三季度已披露持仓机构仅5家",
+          "url": "http://finance.eastmoney.com/a/202610303915908435.html"
+        }
+      ],
+      "invalidation_condition": "若后续无公告或互动易正式回复确认谐波减速器、固态电池的实际订单或产能落地，或股价跌破10日低点5.28元（较5.80元约-9%），无条件撤退；董事被留置事件若升级为立案调查公司或影响经营，立即清仓。",
+      "risk_warning": "最大单一风险点：董事被立案调查并留置带来的治理与信息披露不确定性，可能随时引发事件冲击。"
+    },
+    {
+      "code": "600633",
+      "name": "浙数文化",
+      "board": "main",
+      "matched_board": "固态电池",
+      "theme_name": "人形机器人与固态电池",
+      "locked_at": "2026-12-15 11:55",
+      "signal": "观望过滤",
+      "stage": "潜伏期",
+      "score_breakdown": {
+        "policy_authority": 14,
+        "industry_catalyst": 5,
+        "vertical_media": 4,
+        "price_position": 8,
+        "crowding_penalty": 0,
+        "total_score": 31
+      },
+      "quant": {
+        "latest_date": "2026-12-15",
+        "latest_close": 9.69,
+        "return_5d_pct": 1.15,
+        "return_20d_pct": -4.53,
+        "avg_turnover_20d_cny": 227650147.25,
+        "avg_amplitude_5d_pct": 4.33,
+        "ma20": 9.57,
+        "ma20_diff_pct": 1.31,
+        "volume_ratio": 1.55,
+        "low_10d": 9.27
+      },
+      "order_refs": {
+        "low_buy_range": [
+          9.54,
+          9.79
+        ],
+        "hard_stop_loss": 9.27,
+        "take_profit_ref": 10.85,
+        "stop_loss_pct": -4.33
+      },
+      "crowding_facts": {
+        "em_rank": null,
+        "xq_rank": null,
+        "social_hits": []
+      },
+      "one_line_verdict": "题材错配、无个股硬逻辑，涨停由游戏板块驱动，仅观察不介入",
+      "evidence_layers": {
+        "authority": "财联社盘中宝与ETF行情仅为机器人、固态电池产业趋势的泛层面背书，无官媒政策定调或新意，与600633自身业务无对应关系。",
+        "industry": "个股公告与互动易均为空，唯一实质性催化是12月14日游戏板块1分钟直线涨停，属板块联动与情绪驱动，与谐波减速器、固态电池合作完全无个股证据支撑。",
+        "sentiment": "东财、雪球人气榜与泛社交热搜均未命中，暂无过热拥挤，但多条报道为涨停快讯通稿，无财经深度解读，共识尚未形成。"
+      },
+      "evidence_links": [
+        {
+          "title": "直线拉升！600633， 1分钟涨停！",
+          "url": "http://finance.eastmoney.com/a/202612143954530310.html"
+        },
+        {
+          "title": "600633，“秒”涨停！000721，9天7板",
+          "url": "http://finance.eastmoney.com/a/202612143954518215.html"
+        },
+        {
+          "title": "大晟文化，1分钟直线拉涨停",
+          "url": "http://finance.eastmoney.com/a/202612143954539751.html"
+        },
+        {
+          "title": "600892，1分钟，直线拉涨停！",
+          "url": "http://finance.eastmoney.com/a/202612143954532185.html"
+        }
+      ],
+      "invalidation_condition": "若后续无公司公告或互动易对机器人、固态电池业务的实质确认，或股价跌破20日线9.57并伴随量能萎缩至20日均额下方，即视为逻辑证伪并退出观察。",
+      "risk_warning": "最大单一风险：游戏板块情绪退潮叠加题材错配，1分钟涨停后的次日抛压易导致快速回落。"
+    }
+  ],
   "history_picks": []
 }

@@ -45,7 +45,16 @@ def _fetch_index_hist(symbol: str, lookback_days: int = 60) -> Optional[pd.DataF
             df = df.rename(columns={"date": "日期", "close": "收盘", "amount": "成交额"})
             return df.tail(40).sort_values("日期").reset_index(drop=True)
     except Exception as exc:
-        logger.warning("指数 %s 兜底拉取失败: %s", symbol, exc)
+        logger.debug("stock_zh_index_daily_em(%s) 失败: %s", symbol, exc)
+
+    try:
+        df = ak.stock_zh_index_daily(symbol=em_symbol)
+        if isinstance(df, pd.DataFrame) and not df.empty:
+            df = df.rename(columns={"date": "日期", "close": "收盘", "volume": "成交量"})
+            df["日期"] = df["日期"].astype(str).str[:10]
+            return df.tail(40).sort_values("日期").reset_index(drop=True)
+    except Exception as exc:
+        logger.warning("指数 %s 新浪兜底拉取失败: %s", symbol, exc)
     return None
 
 

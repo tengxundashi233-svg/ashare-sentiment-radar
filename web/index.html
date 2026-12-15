@@ -167,6 +167,16 @@
     }
 
     /* Scatter Plot SVG Container */
+    .funnel-bar {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px;
+    }
+    @media (max-width: 440px) { .funnel-bar { grid-template-columns: repeat(2, 1fr); } }
+    .funnel-step {
+      background: rgba(5, 10, 20, 0.72); border: 1px solid rgba(56, 189, 248, 0.18);
+      border-radius: 10px; padding: 7px 8px; text-align: center;
+    }
+    .funnel-k { font-size: 9.5px; color: var(--text-muted); }
+    .funnel-v { font-size: 14px; font-weight: 800; color: #7dd3fc; font-family: var(--mono); margin-top: 2px; }
     .scatter-box {
       background: rgba(5, 10, 20, 0.7); border: 1px solid rgba(56, 189, 248, 0.16);
       border-radius: 12px; padding: 10px 10px 6px; margin-bottom: 14px;
@@ -543,11 +553,13 @@
     <section id="viz-panel" class="viz-panel hidden">
       <div class="viz-head">
         <span class="viz-title">
-          📊 量化数字矩阵
+          📊 全市场量化数字矩阵
           <span class="viz-tag">SVG LIVE</span>
         </span>
         <span class="viz-sub">点击图表节点 / 柱条可联动筛选</span>
       </div>
+
+      <div id="funnel-bar" class="funnel-bar hidden"></div>
 
       <!-- 2D Quant Scatter Plot -->
       <div class="scatter-box">
@@ -1130,6 +1142,19 @@
       panel.classList.remove("hidden");
 
       const threshold = state.market?.effective_publish_score ?? state.signals.effective_publish_score ?? 75;
+      const fs = state.market?.market_funnel_stats;
+      const fBar = document.getElementById("funnel-bar");
+      if (fs && fs.total_market_stocks) {
+        fBar.classList.remove("hidden");
+        fBar.innerHTML = `
+          <div class="funnel-step"><div class="funnel-k">1. 全市场扫描</div><div class="funnel-v">${fs.total_market_stocks}</div></div>
+          <div class="funnel-step"><div class="funnel-k">2. 活跃低位池</div><div class="funnel-v">${fs.liquid_active_stocks}</div></div>
+          <div class="funnel-step"><div class="funnel-k">3. K线精筛池</div><div class="funnel-v">${fs.quant_kline_checked}</div></div>
+          <div class="funnel-step"><div class="funnel-k">4. 精选媒体研判</div><div class="funnel-v" style="color:#34d399">${all.length}</div></div>
+        `;
+      } else {
+        fBar.classList.add("hidden");
+      }
       renderScatterPlot(all, threshold);
 
       const tiers = [

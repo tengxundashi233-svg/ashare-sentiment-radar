@@ -26,25 +26,25 @@
   "market_turnover_yi_cny": null,
   "min_turnover_yi_cny": 8000.0,
   "advice": "大小盘指数分化，门槛已适度上调，严守5%以内止损。",
-  "updated_at": "2026-12-15 11:58:36",
+  "updated_at": "2026-12-15 14:03:25",
   "is_trading_day": true,
   "holiday_brief": "",
-  "degraded_sources": [
-    {
-      "id": "stock_popularity",
-      "name": "雪球/东财人气热股榜",
-      "error": "东财与雪球人气榜均抓取失败"
-    }
-  ],
+  "degraded_sources": [],
   "source_counts": {
     "official_newspapers": 32,
     "finance_wires": 20,
     "announcements": 60,
     "vertical_kols": 25,
-    "stock_popularity": 0,
+    "stock_popularity": 30,
     "social_hotsearch": 40
   },
   "watchlist_share_url": "https://docs.qq.com/sheet/替换为你的共享自选表链接",
+  "market_funnel_stats": {
+    "total_market_stocks": 5581,
+    "liquid_active_stocks": 2802,
+    "quant_kline_checked": 320,
+    "top_promising_selected": 200
+  },
   "strategy_config": {
     "stage2_total_candidates_cap": 200,
     "stage2_max_candidates_per_theme": 40,

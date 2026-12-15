@@ -20,7 +20,7 @@ from data_sources import (
 from funnel_engine import (
     LLMClient,
     extract_macro_themes,
-    quant_hard_filter,
+    full_market_quant_screen,
     score_candidates_with_llm,
 )
 from lifecycle_tracker import update_lifecycle_and_backtest
@@ -233,17 +233,18 @@ def main() -> None:
         update_lifecycle_and_backtest(history_picks, sources_bundle, config)
     )
 
-    logger.info("Step 4: 执行三段式漏斗引擎...")
+    logger.info("Step 4: 执行全市场量化初筛 Top 200 + 媒体/博客共振打分...")
     llm = LLMClient()
     themes = extract_macro_themes(llm, sources_bundle, config)
-    if themes:
-        candidates = quant_hard_filter(themes, config)
+    candidates, funnel_stats = full_market_quant_screen(themes, sources_bundle, config)
+    if candidates:
         funnel_out = score_candidates_with_llm(
             llm=llm,
             candidates=candidates,
             sources_bundle=sources_bundle,
             config=config,
             effective_publish_score=effective_score,
+            themes=themes,
         )
     else:
         funnel_out = {
@@ -273,6 +274,7 @@ def main() -> None:
         "degraded_sources": sources_bundle.get("degraded_sources", []),
         "source_counts": {k: len(v) for k, v in sources_bundle.get("sources", {}).items()},
         "watchlist_share_url": config.get("profile", {}).get("watchlist_share_url", ""),
+        "market_funnel_stats": funnel_stats,
         "strategy_config": {
             "stage2_total_candidates_cap": config.get("funnel_settings", {}).get("stage2_total_candidates_cap", 200),
             "stage2_max_candidates_per_theme": config.get("funnel_settings", {}).get("stage2_max_candidates_per_theme", 40),

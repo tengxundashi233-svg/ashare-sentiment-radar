@@ -16,6 +16,18 @@ on:
         description: "强制测试 Webhook 推送（设为1忽略推送时段限制）"
         required: false
         default: "0"
+      max_candidates:
+        description: "本次评估上限数量（默认200，可填 15~200）"
+        required: false
+        default: "200"
+      max_return_5d_pct:
+        description: "近5日涨幅硬过滤上限%（默认10，放宽可填15）"
+        required: false
+        default: "10"
+      pinned_watchlist:
+        description: "固定关注代码（英文逗号分隔，支持股票和可转债，如 113710,600519）"
+        required: false
+        default: "113710"
 
 permissions:
   contents: write
@@ -23,7 +35,7 @@ permissions:
 jobs:
   run-pipeline:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
 
     steps:
       - name: Checkout Repository
@@ -51,6 +63,9 @@ jobs:
           HOTSEARCH_API_BASE: ${{ secrets.HOTSEARCH_API_BASE }}
           FORCE_RUN: ${{ github.event.inputs.force_run || '0' }}
           FORCE_PUSH: ${{ github.event.inputs.force_push || '0' }}
+          OVERRIDE_MAX_CANDIDATES: ${{ github.event.inputs.max_candidates || '' }}
+          OVERRIDE_MAX_RETURN_5D: ${{ github.event.inputs.max_return_5d_pct || '' }}
+          OVERRIDE_PINNED_WATCHLIST: ${{ github.event.inputs.pinned_watchlist || '' }}
         run: python scripts/main.py
 
       - name: Commit & Push Updated Data

@@ -15,23 +15,31 @@
       line-height: 1.5;
     }
     button { font-family: inherit; cursor: pointer; border: none; background: none; }
+    input, select { font-family: inherit; }
     a { color: inherit; text-decoration: none; }
-    .container { max-width: 576px; margin: 0 auto; padding: 12px 12px 0; }
+    .container { max-width: 600px; margin: 0 auto; padding: 12px 12px 0; }
     .hidden { display: none !important; }
 
     /* Header */
-    .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
     .title { font-size: 18px; font-weight: 700; color: #0f172a; letter-spacing: -0.01em; }
     .subtitle { font-size: 12px; color: #64748b; margin-top: 2px; }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .health-btn {
-      font-size: 12px; padding: 4px 10px; border-radius: 999px; font-weight: 500;
+      font-size: 11px; padding: 5px 9px; border-radius: 999px; font-weight: 500;
       border: 1px solid #a7f3d0; background: #d1fae5; color: #047857;
     }
     .health-btn.warn { border-color: #fcd34d; background: #fef3c7; color: #92400e; }
+    .settings-btn {
+      font-size: 11px; padding: 5px 10px; border-radius: 999px; font-weight: 600;
+      border: 1px solid #cbd5e1; background: #ffffff; color: #1e293b;
+      box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+    }
+    .settings-btn:active { background: #f1f5f9; }
 
     /* Regime banner */
     .regime-banner {
-      border-radius: 12px; padding: 12px; margin-bottom: 12px;
+      border-radius: 12px; padding: 12px; margin-bottom: 10px;
       border: 1px solid #e2e8f0; background: #ffffff;
       box-shadow: 0 1px 2px rgba(15,23,42,0.04);
     }
@@ -58,37 +66,74 @@
 
     /* Disclaimer */
     .disclaimer {
-      font-size: 11px; line-height: 1.55; color: #64748b;
+      font-size: 11px; line-height: 1.5; color: #64748b;
       background: #f1f5f9; border: 1px solid #e2e8f0;
-      border-radius: 8px; padding: 6px 10px; margin-bottom: 12px;
+      border-radius: 8px; padding: 6px 10px; margin-bottom: 10px;
     }
 
     /* KPI Grid */
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
     .kpi-card {
-      background: #ffffff; border-radius: 12px; padding: 12px;
+      background: #ffffff; border-radius: 12px; padding: 11px 12px;
       border: 1px solid #f1f5f9; box-shadow: 0 1px 2px rgba(15,23,42,0.04);
     }
-    .kpi-title { font-size: 12px; color: #64748b; }
-    .kpi-val-row { margin-top: 4px; display: flex; align-items: baseline; gap: 4px; }
-    .kpi-val { font-size: 24px; font-weight: 700; color: #0f172a; }
+    .kpi-title { font-size: 11px; color: #64748b; }
+    .kpi-val-row { margin-top: 3px; display: flex; align-items: baseline; gap: 4px; }
+    .kpi-val { font-size: 22px; font-weight: 700; color: #0f172a; }
     .kpi-val.danger { color: #e11d48; }
     .kpi-unit { font-size: 11px; color: #94a3b8; }
+
+    /* Visualization Panel */
+    .viz-panel {
+      background: #ffffff; border-radius: 14px; padding: 12px; margin-bottom: 12px;
+      border: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+    }
+    .viz-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .viz-title { font-size: 13px; font-weight: 700; color: #0f172a; }
+    .viz-sub { font-size: 11px; color: #64748b; }
+    .viz-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .viz-block-title { font-size: 11px; font-weight: 600; color: #475569; margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .bar-list { display: flex; flex-direction: column; gap: 6px; }
+    .bar-item {
+      display: grid; grid-template-columns: 112px 1fr 56px; align-items: center; gap: 8px;
+      padding: 3px 4px; border-radius: 6px; cursor: pointer; transition: background 0.15s;
+    }
+    .bar-item:hover, .bar-item.active { background: #eff6ff; }
+    .bar-name { font-size: 11px; color: #334155; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bar-track { height: 10px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #3b82f6, #2563eb); transition: width 0.3s; }
+    .bar-fill.tier-high { background: linear-gradient(90deg, #10b981, #059669); }
+    .bar-fill.tier-mid { background: linear-gradient(90deg, #3b82f6, #2563eb); }
+    .bar-fill.tier-warm { background: linear-gradient(90deg, #f59e0b, #d97706); }
+    .bar-fill.tier-low { background: #94a3b8; }
+    .bar-num { font-size: 11px; color: #475569; text-align: right; font-variant-numeric: tabular-nums; }
+    .active-chip-row { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid #f1f5f9; font-size: 11px; color: #2563eb; }
+    .clear-chip-btn { font-size: 11px; color: #64748b; text-decoration: underline; }
 
     /* Tabs */
     .tabs {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-      background: #e2e8f0; padding: 4px; border-radius: 12px; margin-bottom: 12px;
+      background: #e2e8f0; padding: 4px; border-radius: 12px; margin-bottom: 10px;
     }
-    .tab-btn {
-      padding: 8px 4px; border-radius: 8px; font-size: 12px; font-weight: 500; color: #475569;
-    }
+    .tab-btn { padding: 8px 4px; border-radius: 8px; font-size: 12px; font-weight: 500; color: #475569; }
     .tab-btn.active { background: #ffffff; color: #0f172a; box-shadow: 0 1px 2px rgba(15,23,42,0.08); }
 
+    /* Search & Sort */
+    .toolbar { display: flex; gap: 8px; margin-bottom: 8px; }
+    .search-input {
+      flex: 1; padding: 8px 10px; border-radius: 10px; border: 1px solid #cbd5e1;
+      background: #ffffff; font-size: 12px; color: #0f172a; outline: none;
+    }
+    .search-input:focus { border-color: #2563eb; }
+    .sort-select {
+      padding: 8px 8px; border-radius: 10px; border: 1px solid #cbd5e1;
+      background: #ffffff; font-size: 12px; color: #334155; outline: none;
+    }
+
     /* Filter pills */
-    .filters { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 2px; }
+    .filters { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; overflow-x: auto; padding-bottom: 2px; }
     .flt-btn {
-      font-size: 12px; padding: 5px 12px; border-radius: 999px; flex-shrink: 0;
+      font-size: 12px; padding: 5px 11px; border-radius: 999px; flex-shrink: 0;
       background: #ffffff; color: #475569; border: 1px solid #e2e8f0;
     }
     .flt-btn.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
@@ -104,6 +149,7 @@
       background: #ffffff; border-radius: 16px; padding: 14px;
       border: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(15,23,42,0.04);
     }
+    .card.border-pinned { border-color: #f59e0b; box-shadow: 0 0 0 1px #fef3c7; }
     .card.border-danger { border-color: #fb7185; box-shadow: 0 0 0 1px #fecdd3; }
     .card.border-warn { border-color: #fbbf24; box-shadow: 0 0 0 1px #fde68a; }
     .card.border-hot { border-color: #fecdd3; }
@@ -117,6 +163,10 @@
       color: #334155; border: 1px solid #e2e8f0;
     }
     .code-btn:active { background: #dbeafe; }
+    .pin-badge {
+      font-size: 10px; padding: 2px 6px; border-radius: 999px; font-weight: 600;
+      background: #fef3c7; color: #92400e; border: 1px solid #fde68a;
+    }
     .stage-pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 500; background: #f1f5f9; color: #475569; }
     .stage-ambush { background: #d1fae5; color: #065f46; }
     .stage-ferment { background: #dbeafe; color: #1e40af; }
@@ -210,7 +260,7 @@
       padding: 10px 12px;
     }
     .footer-inner {
-      max-width: 576px; margin: 0 auto;
+      max-width: 600px; margin: 0 auto;
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
     }
     .footer-tip { font-size: 11px; color: #64748b; line-height: 1.35; }
@@ -219,21 +269,58 @@
       background: #2563eb; color: #ffffff; font-size: 12px; font-weight: 500;
     }
 
-    /* Modal & Toast */
+    /* Modals */
     .modal-mask {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 40;
-      display: flex; align-items: center; justify-content: center; padding: 16px;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.48); z-index: 40;
+      display: flex; align-items: center; justify-content: center; padding: 14px;
     }
     .modal-card {
-      background: #ffffff; border-radius: 16px; max-width: 360px; width: 100%;
-      padding: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.18);
+      background: #ffffff; border-radius: 16px; max-width: 420px; width: 100%;
+      max-height: 88vh; overflow-y: auto;
+      padding: 16px; box-shadow: 0 12px 28px rgba(0,0,0,0.2);
     }
-    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-    .modal-title { font-size: 14px; font-weight: 700; color: #0f172a; }
-    .modal-close { font-size: 20px; color: #94a3b8; line-height: 1; }
-    .modal-body { font-size: 12px; color: #475569; display: flex; flex-direction: column; gap: 6px; }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .modal-title { font-size: 15px; font-weight: 700; color: #0f172a; }
+    .modal-close { font-size: 22px; color: #94a3b8; line-height: 1; padding: 0 4px; }
+    .modal-body { font-size: 12px; color: #475569; display: flex; flex-direction: column; gap: 10px; }
     .modal-row { display: flex; justify-content: space-between; }
     .modal-warn { color: #b45309; }
+
+    /* Strategy Settings Form */
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-label { font-size: 12px; font-weight: 600; color: #1e293b; display: flex; justify-content: space-between; }
+    .form-hint { font-size: 11px; color: #64748b; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .num-input {
+      width: 100%; padding: 7px 10px; border-radius: 8px; border: 1px solid #cbd5e1;
+      font-size: 13px; color: #0f172a; background: #f8fafc;
+    }
+    .pin-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+    .pin-tag {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 999px; background: #fef3c7; color: #92400e;
+      font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 600;
+      border: 1px solid #fde68a;
+    }
+    .pin-tag button { color: #b45309; font-size: 14px; line-height: 1; }
+    .add-pin-row { display: flex; gap: 6px; }
+    .btn-primary {
+      width: 100%; padding: 9px 12px; border-radius: 10px;
+      background: #2563eb; color: #ffffff; font-size: 13px; font-weight: 600;
+      text-align: center; display: block;
+    }
+    .btn-primary:active { background: #1d4ed8; }
+    .btn-secondary {
+      width: 100%; padding: 8px 12px; border-radius: 10px;
+      background: #f1f5f9; color: #1e293b; font-size: 12px; font-weight: 600;
+      border: 1px solid #cbd5e1; text-align: center; display: block;
+    }
+    .btn-sm {
+      padding: 7px 12px; border-radius: 8px; background: #0f172a; color: #ffffff;
+      font-size: 12px; font-weight: 600; flex-shrink: 0;
+    }
+    .divider { border-top: 1px solid #e2e8f0; margin: 4px 0; }
+
     .toast {
       position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
       background: rgba(15,23,42,0.92); color: #ffffff; font-size: 12px;
@@ -249,7 +336,10 @@
         <h1 class="title">A股舆情波段雷达</h1>
         <p class="subtitle">更新于 <span id="updated-at">--</span></p>
       </div>
-      <button id="source-health-btn" onclick="toggleHealthModal()" class="health-btn">信源正常</button>
+      <div class="header-actions">
+        <button id="source-health-btn" onclick="toggleHealthModal()" class="health-btn">信源正常</button>
+        <button onclick="openSettingsModal()" class="settings-btn">⚙️ 策略设置</button>
+      </div>
     </header>
 
     <section id="regime-banner" class="regime-banner">
@@ -271,10 +361,10 @@
 
     <section class="kpi-grid">
       <div class="kpi-card">
-        <div class="kpi-title">当前活跃潜伏</div>
+        <div class="kpi-title">当前活跃潜伏 / 已评估</div>
         <div class="kpi-val-row">
           <span id="kpi-ambush" class="kpi-val">--</span>
-          <span class="kpi-unit">只</span>
+          <span class="kpi-unit">/ <span id="kpi-total-eval">0</span> 只</span>
         </div>
       </div>
       <div class="kpi-card">
@@ -300,16 +390,55 @@
       </div>
     </section>
 
+    <section id="viz-panel" class="viz-panel hidden">
+      <div class="viz-head">
+        <span class="viz-title">📊 今日扫描可视化概览</span>
+        <span class="viz-sub">点击柱条可联动筛选下方卡片</span>
+      </div>
+      <div class="viz-grid">
+        <div>
+          <div class="viz-block-title">
+            <span>评分梯队分布</span>
+            <span id="viz-tier-summary"></span>
+          </div>
+          <div id="viz-tier-bars" class="bar-list"></div>
+        </div>
+        <div>
+          <div class="viz-block-title">
+            <span>催化方向分布（数量 / 均分）</span>
+            <span id="viz-theme-summary"></span>
+          </div>
+          <div id="viz-theme-bars" class="bar-list"></div>
+        </div>
+      </div>
+      <div id="viz-active-filter" class="active-chip-row hidden">
+        <span id="viz-active-text"></span>
+        <button onclick="clearVizFilter()" class="clear-chip-btn">清除图表筛选</button>
+      </div>
+    </section>
+
     <nav class="tabs">
       <button onclick="switchTab('radar')" id="tab-radar" class="tab-btn active">AI舆情雷达</button>
       <button onclick="switchTab('tracking')" id="tab-tracking" class="tab-btn">15日追踪</button>
       <button onclick="switchTab('curated')" id="tab-curated" class="tab-btn">人工精选</button>
     </nav>
 
-    <div id="radar-filters" class="filters">
-      <button onclick="setRadarFilter('all')" id="flt-all" class="flt-btn active">全部评估</button>
-      <button onclick="setRadarFilter('ambush')" id="flt-ambush" class="flt-btn">🟢 潜伏看多</button>
-      <button onclick="setRadarFilter('hot')" id="flt-hot" class="flt-btn">🔴 过热预警</button>
+    <div id="radar-controls">
+      <div class="toolbar">
+        <input id="search-input" type="text" class="search-input" placeholder="搜索代码 / 名称 / 方向（如 113710）" oninput="onSearchChange(this.value)" />
+        <select id="sort-select" class="sort-select" onchange="onSortChange(this.value)">
+          <option value="score">按总分排序</option>
+          <option value="ret5_asc">近5日低位优先</option>
+          <option value="ret5_desc">近5日涨幅优先</option>
+          <option value="ma20">最贴近20日线</option>
+        </select>
+      </div>
+      <div id="radar-filters" class="filters">
+        <button onclick="setRadarFilter('all')" id="flt-all" class="flt-btn active">全部评估</button>
+        <button onclick="setRadarFilter('pinned')" id="flt-pinned" class="flt-btn">⭐ 固定关注</button>
+        <button onclick="setRadarFilter('ambush')" id="flt-ambush" class="flt-btn">🟢 潜伏看多</button>
+        <button onclick="setRadarFilter('hot')" id="flt-hot" class="flt-btn">🔴 过热预警</button>
+      </div>
     </div>
 
     <main id="cards-container" class="cards"></main>
@@ -326,6 +455,7 @@
     </div>
   </div>
 
+  <!-- 信源健康弹窗 -->
   <div id="health-modal" class="modal-mask hidden" onclick="toggleHealthModal()">
     <div class="modal-card" onclick="event.stopPropagation()">
       <div class="modal-head">
@@ -336,19 +466,93 @@
     </div>
   </div>
 
+  <!-- 策略设置弹窗 -->
+  <div id="settings-modal" class="modal-mask hidden" onclick="closeSettingsModal()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <h3 class="modal-title">⚙️ 策略参数与固定关注设置</h3>
+        <button onclick="closeSettingsModal()" class="modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">
+            <span>⭐ 我的固定关注清单（支持A股与可转债）</span>
+          </label>
+          <div id="pinned-tags" class="pin-tags"></div>
+          <div class="add-pin-row">
+            <input id="new-pin-input" type="text" class="num-input" placeholder="输入6位代码，如 113710 或 600519" maxlength="10" />
+            <button onclick="addPinnedCode()" class="btn-sm">添加</button>
+          </div>
+          <div class="form-hint">固定关注标的会绕过涨幅/板块过滤，每次扫描强制拉取行情与舆情打分。</div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">每日评估上限（只）</label>
+            <input id="cfg-cap" type="number" min="10" max="300" step="10" class="num-input" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">每方向上限（只）</label>
+            <input id="cfg-per-theme" type="number" min="2" max="80" step="2" class="num-input" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">近5日涨幅上限 (%)</label>
+            <input id="cfg-ret5" type="number" min="5" max="50" step="1" class="num-input" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">近20日涨幅上限 (%)</label>
+            <input id="cfg-ret20" type="number" min="10" max="100" step="5" class="num-input" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">20日均成交额下限（亿元）</label>
+          <input id="cfg-turnover" type="number" min="0.2" max="20" step="0.5" class="num-input" />
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="form-group">
+          <label class="form-label">
+            <span>云端一键保存并扫描（可选 GitHub Token）</span>
+          </label>
+          <input id="gh-token-input" type="password" class="num-input" placeholder="填入 ghp_...（仅保存在你手机本地浏览器）" />
+          <div class="form-hint">填一次 Token（需 repo + workflow 权限），以后直接点下方蓝色按钮即可写回 GitHub 并立刻启动云端扫描。</div>
+        </div>
+
+        <button id="btn-sync-github" onclick="saveAndTriggerGithub()" class="btn-primary">
+          保存配置到 GitHub 并立即触发扫描
+        </button>
+
+        <div class="form-grid-2">
+          <a id="gh-actions-link" href="https://github.com/tengxundashi233-svg/ashare-sentiment-radar/actions" target="_blank" rel="noopener" class="btn-secondary">
+            去 GitHub 表单手动跑 →
+          </a>
+          <button onclick="copyStrategyJson()" class="btn-secondary">复制配置参数</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
 
   <script>
     const DEFAULT_WATCHLIST_URL = "https://docs.qq.com/sheet/替换为你的共享自选表链接";
+    const DEFAULT_REPO = "tengxundashi233-svg/ashare-sentiment-radar";
 
     const state = {
       activeTab: "radar",
       radarFilter: "all",
+      searchQuery: "",
+      sortBy: "score",
+      vizThemeFilter: "",
+      vizTierFilter: "",
       market: {},
       signals: {},
       tracking: {},
       backtest: {},
-      curated: {}
+      curated: {},
+      editPinned: ["113710"]
     };
 
     function esc(str) {
@@ -376,7 +580,7 @@
       el.textContent = msg;
       el.classList.remove("hidden");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2200);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
     }
 
     async function copyCode(code, name) {
@@ -398,6 +602,174 @@
       document.getElementById("health-modal").classList.toggle("hidden");
     }
 
+    function getLiveStrategyConfig() {
+      const sc = state.market?.strategy_config || {};
+      return {
+        cap: sc.stage2_total_candidates_cap ?? 200,
+        perTheme: sc.stage2_max_candidates_per_theme ?? 40,
+        ret5: sc.max_return_5d_pct ?? 10,
+        ret20: sc.max_return_20d_pct ?? 25,
+        turnoverYi: sc.min_avg_turnover_20d_yi ?? 1.5,
+        pinned: Array.isArray(sc.pinned_watchlist) ? [...sc.pinned_watchlist] : ["113710"],
+        repo: sc.github_repo || DEFAULT_REPO
+      };
+    }
+
+    function renderPinnedTags() {
+      const wrap = document.getElementById("pinned-tags");
+      if (!state.editPinned.length) {
+        wrap.innerHTML = `<span class="form-hint">暂无固定关注标的</span>`;
+        return;
+      }
+      wrap.innerHTML = state.editPinned.map(c =>
+        `<span class="pin-tag">${esc(c)} <button onclick="removePinnedCode('${esc(c)}')" title="移除">&times;</button></span>`
+      ).join("");
+    }
+
+    function openSettingsModal() {
+      const cfg = getLiveStrategyConfig();
+      state.editPinned = [...cfg.pinned];
+      document.getElementById("cfg-cap").value = cfg.cap;
+      document.getElementById("cfg-per-theme").value = cfg.perTheme;
+      document.getElementById("cfg-ret5").value = cfg.ret5;
+      document.getElementById("cfg-ret20").value = cfg.ret20;
+      document.getElementById("cfg-turnover").value = cfg.turnoverYi;
+      document.getElementById("gh-actions-link").href = `https://github.com/${cfg.repo}/actions`;
+      document.getElementById("gh-token-input").value = localStorage.getItem("ashare_gh_token") || "";
+      renderPinnedTags();
+      document.getElementById("settings-modal").classList.remove("hidden");
+    }
+
+    function closeSettingsModal() {
+      document.getElementById("settings-modal").classList.add("hidden");
+    }
+
+    function addPinnedCode() {
+      const inp = document.getElementById("new-pin-input");
+      const digits = (inp.value || "").replace(/\D/g, "");
+      const code = digits.length >= 6 ? digits.slice(-6) : "";
+      if (!code) {
+        showToast("请输入有效的 6 位股票或可转债代码");
+        return;
+      }
+      if (!state.editPinned.includes(code)) {
+        state.editPinned.push(code);
+        renderPinnedTags();
+      }
+      inp.value = "";
+    }
+
+    function removePinnedCode(code) {
+      state.editPinned = state.editPinned.filter(x => x !== code);
+      renderPinnedTags();
+    }
+
+    function readFormStrategyValues() {
+      return {
+        cap: Math.max(10, Math.min(300, Number(document.getElementById("cfg-cap").value) || 200)),
+        perTheme: Math.max(2, Math.min(80, Number(document.getElementById("cfg-per-theme").value) || 40)),
+        ret5: Number(document.getElementById("cfg-ret5").value) || 10,
+        ret20: Number(document.getElementById("cfg-ret20").value) || 25,
+        turnoverYi: Number(document.getElementById("cfg-turnover").value) || 1.5,
+        pinned: [...state.editPinned]
+      };
+    }
+
+    async function copyStrategyJson() {
+      const vals = readFormStrategyValues();
+      const text = JSON.stringify({
+        pinned_watchlist: vals.pinned,
+        stage2_total_candidates_cap: vals.cap,
+        stage2_max_candidates_per_theme: vals.perTheme,
+        max_return_5d_pct: vals.ret5,
+        max_return_20d_pct: vals.ret20,
+        min_avg_turnover_20d_cny: Math.round(vals.turnoverYi * 1e8)
+      }, null, 2);
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("策略参数已复制，可直接发给助手或粘贴到 config.json");
+      } catch {
+        showToast("复制失败，请手动查看参数");
+      }
+    }
+
+    async function saveAndTriggerGithub() {
+      const token = (document.getElementById("gh-token-input").value || "").trim();
+      if (!token) {
+        showToast("请先填入 GitHub Token，或点下方去 GitHub 表单手动触发");
+        return;
+      }
+      localStorage.setItem("ashare_gh_token", token);
+      const repo = getLiveStrategyConfig().repo;
+      const vals = readFormStrategyValues();
+      const btn = document.getElementById("btn-sync-github");
+      btn.disabled = true;
+      btn.textContent = "正在同步到 GitHub...";
+
+      try {
+        const headers = {
+          "Authorization": `Bearer ${token}`,
+          "Accept": "application/vnd.github+json",
+          "Content-Type": "application/json"
+        };
+        const getResp = await fetch(`https://api.github.com/repos/${repo}/contents/config.json`, { headers });
+        if (!getResp.ok) throw new Error(`读取 config.json 失败 (${getResp.status})`);
+        const fileMeta = await getResp.json();
+        const binStr = atob(fileMeta.content.replace(/\n/g, ""));
+        const bytes = Uint8Array.from(binStr, c => c.charCodeAt(0));
+        const cfgObj = JSON.parse(new TextDecoder("utf-8").decode(bytes));
+
+        cfgObj.profile = cfgObj.profile || {};
+        cfgObj.profile.pinned_watchlist = vals.pinned;
+        cfgObj.funnel_settings = cfgObj.funnel_settings || {};
+        cfgObj.funnel_settings.stage2_total_candidates_cap = vals.cap;
+        cfgObj.funnel_settings.stage2_max_candidates_per_theme = vals.perTheme;
+        cfgObj.hard_filters = cfgObj.hard_filters || {};
+        cfgObj.hard_filters.max_return_5d_pct = vals.ret5;
+        cfgObj.hard_filters.max_return_20d_pct = vals.ret20;
+        cfgObj.hard_filters.min_avg_turnover_20d_cny = Math.round(vals.turnoverYi * 1e8);
+
+        const newText = JSON.stringify(cfgObj, null, 2) + "\n";
+        const newBytes = new TextEncoder().encode(newText);
+        let b64 = "";
+        newBytes.forEach(b => b64 += String.fromCharCode(b));
+
+        const putResp = await fetch(`https://api.github.com/repos/${repo}/contents/config.json`, {
+          method: "PUT",
+          headers,
+          body: JSON.stringify({
+            message: "chore(config): update strategy settings from web dashboard",
+            content: btoa(b64),
+            sha: fileMeta.sha
+          })
+        });
+        if (!putResp.ok) throw new Error(`写入 config.json 失败 (${putResp.status})`);
+
+        const dispResp = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/update.yml/dispatches`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            ref: "main",
+            inputs: {
+              force_run: "1",
+              max_candidates: String(vals.cap),
+              max_return_5d_pct: String(vals.ret5),
+              pinned_watchlist: vals.pinned.join(",")
+            }
+          })
+        });
+        if (!dispResp.ok) throw new Error(`配置已保存，但触发 Actions 失败 (${dispResp.status})`);
+
+        showToast("已保存配置并触发云端扫描！约 2–4 分钟后刷新即见新结果");
+        closeSettingsModal();
+      } catch (err) {
+        showToast(err.message || "同步失败，请检查 Token 权限");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "保存配置到 GitHub 并立即触发扫描";
+      }
+    }
+
     async function fetchDataFile(filename) {
       const candidates = [`./data/${filename}`, `../data/${filename}`];
       const ts = Date.now();
@@ -414,11 +786,10 @@
       const m = state.market || {};
       const t = state.tracking || {};
       const b = state.backtest || {};
+      const allEval = state.signals.all_evaluated || [];
 
       document.getElementById("updated-at").textContent = m.updated_at || state.signals.updated_at || "--";
-
-      const wLink = document.getElementById("watchlist-link");
-      wLink.href = m.watchlist_share_url || DEFAULT_WATCHLIST_URL;
+      document.getElementById("watchlist-link").href = m.watchlist_share_url || DEFAULT_WATCHLIST_URL;
 
       const light = m.light || "yellow";
       document.getElementById("regime-banner").className = `regime-banner ${light}`;
@@ -448,7 +819,7 @@
       const degraded = m.degraded_sources || [];
       const hBtn = document.getElementById("source-health-btn");
       if (degraded.length > 0) {
-        hBtn.textContent = `部分信源暂缺 (${degraded.length})`;
+        hBtn.textContent = `信源暂缺 (${degraded.length})`;
         hBtn.className = "health-btn warn";
       } else {
         hBtn.textContent = "6大信源正常";
@@ -467,8 +838,8 @@
       }
       document.getElementById("health-modal-body").innerHTML = bodyLines.join("") || "暂无抓取日志。";
 
-      const ambushCount = (state.signals.ambush_picks || []).length;
-      document.getElementById("kpi-ambush").textContent = ambushCount;
+      document.getElementById("kpi-ambush").textContent = (state.signals.ambush_picks || []).length;
+      document.getElementById("kpi-total-eval").textContent = allEval.length;
       document.getElementById("kpi-alerts").textContent = t.alert_count ?? 0;
 
       const cp5 = b.checkpoints?.["T+5"] || {};
@@ -480,6 +851,106 @@
       t10El.textContent = cp10.avg_return_pct != null ? fmtPct(cp10.avg_return_pct) : "--";
       t10El.className = `kpi-val ${pctClass(cp10.avg_return_pct)}`;
       document.getElementById("kpi-t10-samples").textContent = cp10.samples ? `(${cp10.samples}样本)` : "";
+    }
+
+    function renderVisualizations() {
+      const all = state.signals.all_evaluated || [];
+      const panel = document.getElementById("viz-panel");
+      if (!all.length) {
+        panel.classList.add("hidden");
+        return;
+      }
+      panel.classList.remove("hidden");
+
+      const threshold = state.market?.effective_publish_score ?? state.signals.effective_publish_score ?? 75;
+      const tiers = [
+        { id: "high", label: `≥${threshold}分 达标潜伏`, cls: "tier-high", test: s => s >= threshold },
+        { id: "mid", label: `70~${threshold - 1}分 准潜伏`, cls: "tier-mid", test: s => s >= 70 && s < threshold },
+        { id: "warm", label: "50~69分 发酵跟踪", cls: "tier-warm", test: s => s >= 50 && s < 70 },
+        { id: "low", label: "<50分 观望过滤", cls: "tier-low", test: s => s < 50 }
+      ];
+      const maxTierCount = Math.max(1, ...tiers.map(t => all.filter(x => t.test(x.score_breakdown?.total_score ?? 0)).length));
+      document.getElementById("viz-tier-summary").textContent = `共 ${all.length} 只`;
+      document.getElementById("viz-tier-bars").innerHTML = tiers.map(t => {
+        const cnt = all.filter(x => t.test(x.score_breakdown?.total_score ?? 0)).length;
+        const pct = Math.round((cnt / maxTierCount) * 100);
+        const activeCls = state.vizTierFilter === t.id ? "active" : "";
+        return `
+          <div class="bar-item ${activeCls}" onclick="toggleTierFilter('${t.id}')">
+            <span class="bar-name">${esc(t.label)}</span>
+            <div class="bar-track"><div class="bar-fill ${t.cls}" style="width:${cnt ? Math.max(6, pct) : 0}%"></div></div>
+            <span class="bar-num"><strong>${cnt}</strong> 只</span>
+          </div>
+        `;
+      }).join("");
+
+      const themeMap = {};
+      all.forEach(x => {
+        const tn = x.theme_name || "其他";
+        if (!themeMap[tn]) themeMap[tn] = { name: tn, count: 0, sum: 0 };
+        themeMap[tn].count += 1;
+        themeMap[tn].sum += (x.score_breakdown?.total_score ?? 0);
+      });
+      const themeArr = Object.values(themeMap).sort((a, b) => b.count - a.count || (b.sum / b.count) - (a.sum / a.count));
+      const maxThemeCount = Math.max(1, ...themeArr.map(x => x.count));
+      document.getElementById("viz-theme-summary").textContent = `${themeArr.length} 个方向`;
+      document.getElementById("viz-theme-bars").innerHTML = themeArr.map(t => {
+        const avg = Math.round(t.sum / t.count);
+        const pct = Math.round((t.count / maxThemeCount) * 100);
+        const activeCls = state.vizThemeFilter === t.name ? "active" : "";
+        return `
+          <div class="bar-item ${activeCls}" onclick="toggleThemeFilter('${esc(t.name)}')">
+            <span class="bar-name" title="${esc(t.name)}">${esc(t.name)}</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${Math.max(8, pct)}%"></div></div>
+            <span class="bar-num">${t.count}只 · ${avg}分</span>
+          </div>
+        `;
+      }).join("");
+
+      const activeRow = document.getElementById("viz-active-filter");
+      if (state.vizThemeFilter || state.vizTierFilter) {
+        const parts = [];
+        if (state.vizThemeFilter) parts.push(`方向：${state.vizThemeFilter}`);
+        if (state.vizTierFilter) {
+          const found = tiers.find(t => t.id === state.vizTierFilter);
+          if (found) parts.push(`梯队：${found.label}`);
+        }
+        document.getElementById("viz-active-text").textContent = `当前图表筛选：${parts.join(" · ")}`;
+        activeRow.classList.remove("hidden");
+      } else {
+        activeRow.classList.add("hidden");
+      }
+    }
+
+    function toggleThemeFilter(themeName) {
+      state.vizThemeFilter = state.vizThemeFilter === themeName ? "" : themeName;
+      if (state.activeTab !== "radar") switchTab("radar");
+      renderVisualizations();
+      renderList();
+    }
+
+    function toggleTierFilter(tierId) {
+      state.vizTierFilter = state.vizTierFilter === tierId ? "" : tierId;
+      if (state.activeTab !== "radar") switchTab("radar");
+      renderVisualizations();
+      renderList();
+    }
+
+    function clearVizFilter() {
+      state.vizThemeFilter = "";
+      state.vizTierFilter = "";
+      renderVisualizations();
+      renderList();
+    }
+
+    function onSearchChange(val) {
+      state.searchQuery = (val || "").trim().toLowerCase();
+      renderList();
+    }
+
+    function onSortChange(val) {
+      state.sortBy = val || "score";
+      renderList();
     }
 
     function renderSignalCard(item, mode = "radar") {
@@ -495,6 +966,8 @@
         ? "card border-danger"
         : hasWarn
         ? "card border-warn"
+        : item.pinned
+        ? "card border-pinned"
         : item.signal === "过热预警"
         ? "card border-hot"
         : "card";
@@ -528,6 +1001,8 @@
         ? `<div class="manual-note"><strong>人工复核备注：</strong>${esc(item.manual_note)}</div>`
         : "";
 
+      const pinBadgeHtml = item.pinned ? `<span class="pin-badge">⭐ 固定关注</span>` : "";
+
       return `
         <article class="${cardClass}">
           <div class="card-head">
@@ -535,6 +1010,7 @@
               <div class="name-row">
                 <h2 class="stock-name">${esc(item.name)}</h2>
                 <button onclick="copyCode('${esc(item.code)}','${esc(item.name)}')" class="code-btn">${esc(item.code)} 📋</button>
+                ${pinBadgeHtml}
                 <span class="stage-pill ${stageClassMap[item.stage] || ""}">${esc(item.stage || "--")}</span>
               </div>
               <div class="theme-meta">
@@ -595,17 +1071,56 @@
 
     function renderList() {
       const container = document.getElementById("cards-container");
-      const filterBar = document.getElementById("radar-filters");
-      filterBar.classList.toggle("hidden", state.activeTab !== "radar");
+      const controls = document.getElementById("radar-controls");
+      controls.classList.toggle("hidden", state.activeTab !== "radar");
 
       let list = [];
       const mode = state.activeTab;
 
       if (state.activeTab === "radar") {
-        const all = state.signals.all_evaluated || [];
-        if (state.radarFilter === "ambush") list = state.signals.ambush_picks || [];
-        else if (state.radarFilter === "hot") list = state.signals.hot_alerts || [];
+        const all = [...(state.signals.all_evaluated || [])];
+        if (state.radarFilter === "ambush") list = [...(state.signals.ambush_picks || [])];
+        else if (state.radarFilter === "hot") list = [...(state.signals.hot_alerts || [])];
+        else if (state.radarFilter === "pinned") list = all.filter(x => x.pinned);
         else list = all;
+
+        const threshold = state.market?.effective_publish_score ?? state.signals.effective_publish_score ?? 75;
+        if (state.vizThemeFilter) {
+          list = list.filter(x => (x.theme_name || "其他") === state.vizThemeFilter);
+        }
+        if (state.vizTierFilter) {
+          list = list.filter(x => {
+            const sc = x.score_breakdown?.total_score ?? 0;
+            if (state.vizTierFilter === "high") return sc >= threshold;
+            if (state.vizTierFilter === "mid") return sc >= 70 && sc < threshold;
+            if (state.vizTierFilter === "warm") return sc >= 50 && sc < 70;
+            return sc < 50;
+          });
+        }
+        if (state.searchQuery) {
+          const q = state.searchQuery;
+          list = list.filter(x =>
+            String(x.code || "").toLowerCase().includes(q) ||
+            String(x.name || "").toLowerCase().includes(q) ||
+            String(x.theme_name || "").toLowerCase().includes(q) ||
+            String(x.matched_board || "").toLowerCase().includes(q)
+          );
+        }
+
+        list.sort((a, b) => {
+          if (state.sortBy === "ret5_asc") {
+            return (a.quant?.return_5d_pct ?? 999) - (b.quant?.return_5d_pct ?? 999);
+          }
+          if (state.sortBy === "ret5_desc") {
+            return (b.quant?.return_5d_pct ?? -999) - (a.quant?.return_5d_pct ?? -999);
+          }
+          if (state.sortBy === "ma20") {
+            return Math.abs(a.quant?.ma20_diff_pct ?? 999) - Math.abs(b.quant?.ma20_diff_pct ?? 999);
+          }
+          const pinDiff = (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0);
+          if (pinDiff !== 0) return pinDiff;
+          return (b.score_breakdown?.total_score ?? 0) - (a.score_breakdown?.total_score ?? 0);
+        });
       } else if (state.activeTab === "tracking") {
         list = state.tracking.items || [];
       } else if (state.activeTab === "curated") {
@@ -614,7 +1129,7 @@
 
       if (!list.length) {
         const emptyHints = {
-          radar: "当前筛选条件下暂无符合大盘门槛的标的（宁缺毋滥，等待下一次定时扫描）。",
+          radar: "当前筛选条件下暂无符合条件的标的（可清除搜索/图表筛选或等待下一次定时扫描）。",
           tracking: "15个交易日观察池中暂无活跃标的，首次触发潜伏看多后将自动纳入追踪。",
           curated: "人工复核精选池暂为空。运行 python scripts/curate.py add <代码> <备注> 即可推送到此处。"
         };
@@ -635,7 +1150,7 @@
 
     function setRadarFilter(flt) {
       state.radarFilter = flt;
-      ["all", "ambush", "hot"].forEach(f => {
+      ["all", "pinned", "ambush", "hot"].forEach(f => {
         document.getElementById(`flt-${f}`).className = f === flt ? "flt-btn active" : "flt-btn";
       });
       renderList();
@@ -656,6 +1171,7 @@
       state.curated = curated;
 
       renderHeaderAndKPIs();
+      renderVisualizations();
       renderList();
     }
 

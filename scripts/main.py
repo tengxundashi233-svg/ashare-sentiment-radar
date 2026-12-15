@@ -174,10 +174,34 @@ def merge_new_picks_into_history(
     return newly_added
 
 
+def apply_env_overrides(config: Dict[str, Any]) -> None:
+    """支持通过 GitHub Actions workflow_dispatch 表单临时覆盖策略参数。"""
+    ov_cap = os.getenv("OVERRIDE_MAX_CANDIDATES", "").strip()
+    if ov_cap.isdigit() and int(ov_cap) > 0:
+        cap = min(300, int(ov_cap))
+        config.setdefault("funnel_settings", {})["stage2_total_candidates_cap"] = cap
+        config["funnel_settings"]["stage2_max_candidates_per_theme"] = max(4, cap // 5)
+
+    ov_ret5 = os.getenv("OVERRIDE_MAX_RETURN_5D", "").strip()
+    if ov_ret5:
+        try:
+            config.setdefault("hard_filters", {})["max_return_5d_pct"] = float(ov_ret5)
+        except ValueError:
+            pass
+
+    ov_pinned = os.getenv("OVERRIDE_PINNED_WATCHLIST", "").strip()
+    if ov_pinned:
+        extra = [x.strip() for x in ov_pinned.replace("，", ",").split(",") if x.strip()]
+        existing = list(config.get("profile", {}).get("pinned_watchlist", []) or [])
+        merged = list(dict.fromkeys(existing + extra))
+        config.setdefault("profile", {})["pinned_watchlist"] = merged
+
+
 def main() -> None:
     config = load_json(ROOT_DIR / "config.json", {})
     if not config:
         raise FileNotFoundError("未找到项目根目录的 config.json")
+    apply_env_overrides(config)
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     ensure_curated_file()
@@ -249,6 +273,15 @@ def main() -> None:
         "degraded_sources": sources_bundle.get("degraded_sources", []),
         "source_counts": {k: len(v) for k, v in sources_bundle.get("sources", {}).items()},
         "watchlist_share_url": config.get("profile", {}).get("watchlist_share_url", ""),
+        "strategy_config": {
+            "stage2_total_candidates_cap": config.get("funnel_settings", {}).get("stage2_total_candidates_cap", 200),
+            "stage2_max_candidates_per_theme": config.get("funnel_settings", {}).get("stage2_max_candidates_per_theme", 40),
+            "max_return_5d_pct": config.get("hard_filters", {}).get("max_return_5d_pct", 10.0),
+            "max_return_20d_pct": config.get("hard_filters", {}).get("max_return_20d_pct", 25.0),
+            "min_avg_turnover_20d_yi": round(float(config.get("hard_filters", {}).get("min_avg_turnover_20d_cny", 150000000)) / 1e8, 2),
+            "pinned_watchlist": config.get("profile", {}).get("pinned_watchlist", []),
+            "github_repo": "tengxundashi233-svg/ashare-sentiment-radar",
+        },
     }
     signals_payload = {
         "updated_at": now_bjt().strftime("%Y-%m-%d %H:%M:%S"),

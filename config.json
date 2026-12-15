@@ -18,6 +18,9 @@
       -1.5,
       1.0
     ],
+    "pinned_watchlist": [
+      "113710"
+    ],
     "watchlist_share_url": "https://docs.qq.com/sheet/替换为你的共享自选表链接"
   },
   "trading_calendar": {
@@ -38,9 +41,10 @@
   },
   "funnel_settings": {
     "stage1_max_themes": 5,
-    "stage2_max_candidates_per_theme": 4,
-    "stage2_total_candidates_cap": 15,
-    "stage3_max_daily_picks": 5
+    "stage2_max_candidates_per_theme": 40,
+    "stage2_total_candidates_cap": 200,
+    "stage3_max_daily_picks": 10,
+    "llm_max_workers": 8
   },
   "hard_filters": {
     "exclude_st": true,

@@ -5,12 +5,14 @@ import re
 import sys
 import time
 import uuid
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import timedelta
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import akshare as ak
 import pandas as pd
+import requests
 from openai import OpenAI
 
 SCRIPT_DIR = str(Path(__file__).resolve().parent)
@@ -86,7 +88,13 @@ class LLMClient:
         raise RuntimeError(f"LLM 调用失败: {last_err}")
 
 
+def is_convertible_bond(code: str) -> bool:
+    return code.startswith(("110", "111", "113", "118", "123", "127", "128"))
+
+
 def detect_board(code: str) -> str:
+    if is_convertible_bond(code):
+        return "bond"
     if code.startswith(("600", "601", "603", "605", "000", "001", "002", "003")):
         return "main"
     if code.startswith("30"):
@@ -159,11 +167,29 @@ def extract_macro_themes(
 
 
 def _to_sina_symbol(code: str) -> str:
-    if code.startswith(("6", "9")):
+    if code.startswith(("110", "111", "113", "118", "6", "9")):
         return f"sh{code}"
     if code.startswith(("8", "4")):
         return f"bj{code}"
     return f"sz{code}"
+
+
+def _fetch_security_name(code: str) -> str:
+    """通过新浪实时行情头快速解析股票或可转债中文简称。"""
+    try:
+        sym = _to_sina_symbol(code)
+        resp = requests.get(
+            f"https://hq.sinajs.cn/list={sym}",
+            headers={"Referer": "https://finance.sina.com.cn/"},
+            timeout=5,
+        )
+        resp.encoding = "gbk"
+        m = re.search(r'="([^",]+)', resp.text)
+        if m:
+            return m.group(1).strip()
+    except Exception:
+        pass
+    return f"标的{code}"
 
 
 def _fetch_board_constituents(
@@ -274,32 +300,12 @@ def _compute_stock_quant_metrics(code: str, lookback_days: int = 55) -> Optional
     start_str = start_dt.strftime("%Y%m%d")
     end_str = end_dt.strftime("%Y%m%d")
     df: Optional[pd.DataFrame] = None
-    if _EM_HIST_FAIL_COUNT < 2:
-        try:
-            tmp = ak.stock_zh_a_hist(
-                symbol=code,
-                period="daily",
-                start_date=start_str,
-                end_date=end_str,
-                adjust="qfq",
-            )
-            if isinstance(tmp, pd.DataFrame) and len(tmp) >= 21:
-                df = tmp
-                _EM_HIST_FAIL_COUNT = 0
-        except Exception:
-            _EM_HIST_FAIL_COUNT += 1
-            df = None
 
-    if df is None:
+    if is_convertible_bond(code):
         try:
-            tmp = ak.stock_zh_a_daily(
-                symbol=_to_sina_symbol(code),
-                start_date=start_str,
-                end_date=end_str,
-                adjust="qfq",
-            )
+            tmp = ak.bond_zh_hs_cov_daily(symbol=_to_sina_symbol(code))
             if isinstance(tmp, pd.DataFrame) and len(tmp) >= 21:
-                tmp = tmp.rename(
+                tmp = tmp.tail(45).rename(
                     columns={
                         "date": "日期",
                         "open": "开盘",
@@ -307,16 +313,63 @@ def _compute_stock_quant_metrics(code: str, lookback_days: int = 55) -> Optional
                         "low": "最低",
                         "close": "收盘",
                         "volume": "成交量",
-                        "amount": "成交额",
                     }
                 )
                 prev_close = pd.to_numeric(tmp["收盘"], errors="coerce").shift(1)
                 high_s = pd.to_numeric(tmp["最高"], errors="coerce")
                 low_s = pd.to_numeric(tmp["最低"], errors="coerce")
+                close_s = pd.to_numeric(tmp["收盘"], errors="coerce")
+                vol_s = pd.to_numeric(tmp["成交量"], errors="coerce")
                 tmp["振幅"] = ((high_s - low_s) / prev_close * 100.0).fillna(0.0)
+                # 可转债 volume 单位通常为张或手，估算成交额（元）
+                tmp["成交额"] = (vol_s * close_s).fillna(0.0)
                 df = tmp
         except Exception:
             return None
+    else:
+        if _EM_HIST_FAIL_COUNT < 2:
+            try:
+                tmp = ak.stock_zh_a_hist(
+                    symbol=code,
+                    period="daily",
+                    start_date=start_str,
+                    end_date=end_str,
+                    adjust="qfq",
+                )
+                if isinstance(tmp, pd.DataFrame) and len(tmp) >= 21:
+                    df = tmp
+                    _EM_HIST_FAIL_COUNT = 0
+            except Exception:
+                _EM_HIST_FAIL_COUNT += 1
+                df = None
+
+        if df is None:
+            try:
+                tmp = ak.stock_zh_a_daily(
+                    symbol=_to_sina_symbol(code),
+                    start_date=start_str,
+                    end_date=end_str,
+                    adjust="qfq",
+                )
+                if isinstance(tmp, pd.DataFrame) and len(tmp) >= 21:
+                    tmp = tmp.rename(
+                        columns={
+                            "date": "日期",
+                            "open": "开盘",
+                            "high": "最高",
+                            "low": "最低",
+                            "close": "收盘",
+                            "volume": "成交量",
+                            "amount": "成交额",
+                        }
+                    )
+                    prev_close = pd.to_numeric(tmp["收盘"], errors="coerce").shift(1)
+                    high_s = pd.to_numeric(tmp["最高"], errors="coerce")
+                    low_s = pd.to_numeric(tmp["最低"], errors="coerce")
+                    tmp["振幅"] = ((high_s - low_s) / prev_close * 100.0).fillna(0.0)
+                    df = tmp
+            except Exception:
+                return None
 
     if not isinstance(df, pd.DataFrame) or len(df) < 21:
         return None
@@ -453,11 +506,13 @@ def quant_hard_filter(
 
         pre_filtered.sort(key=lambda x: x[3], reverse=True)
         theme_survivors: List[Dict[str, Any]] = []
+        scan_limit = max(30, min(100, max_per_theme * 2))
 
-        for code, name, board_name, _ in pre_filtered[:30]:
+        def _eval_one_quant(entry: Tuple[str, str, str, float]) -> Optional[Dict[str, Any]]:
+            code, name, board_name, _ = entry
             metrics = _compute_stock_quant_metrics(code)
             if not metrics:
-                continue
+                return None
 
             board_type = detect_board(code)
             max_amp = float(
@@ -467,33 +522,38 @@ def quant_hard_filter(
             )
 
             if metrics["avg_turnover_20d_cny"] < min_turnover:
-                continue
+                return None
             if metrics["return_5d_pct"] > max_ret_5d:
-                continue
+                return None
             if metrics["return_20d_pct"] > max_ret_20d:
-                continue
+                return None
             if metrics["avg_amplitude_5d_pct"] > max_amp:
-                continue
+                return None
 
             ma_score = max(0.0, 10.0 - abs(metrics["ma20_diff_pct"] - 1.5))
             vr = metrics["volume_ratio"]
             vol_score = 10.0 if 1.2 <= vr <= 2.5 else max(0.0, 7.0 - abs(vr - 1.5) * 2.0)
             quant_rank_score = round(ma_score * 0.6 + vol_score * 0.4, 2)
 
-            theme_survivors.append(
-                {
-                    "code": code,
-                    "name": name,
-                    "board": board_type,
-                    "matched_board": board_name,
-                    "theme_name": theme_name,
-                    "theme_authority_basis": theme.get("authority_basis", ""),
-                    "theme_catalyst_summary": theme.get("catalyst_summary", ""),
-                    "quant": metrics,
-                    "quant_rank_score": quant_rank_score,
-                }
-            )
-            time.sleep(0.15)
+            return {
+                "code": code,
+                "name": name,
+                "board": board_type,
+                "matched_board": board_name,
+                "theme_name": theme_name,
+                "theme_authority_basis": theme.get("authority_basis", ""),
+                "theme_catalyst_summary": theme.get("catalyst_summary", ""),
+                "quant": metrics,
+                "quant_rank_score": quant_rank_score,
+                "pinned": False,
+            }
+
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            futs = [pool.submit(_eval_one_quant, item) for item in pre_filtered[:scan_limit]]
+            for fut in as_completed(futs):
+                res = fut.result()
+                if res:
+                    theme_survivors.append(res)
 
         theme_survivors.sort(key=lambda x: x["quant_rank_score"], reverse=True)
         for item in theme_survivors[:max_per_theme]:
@@ -502,8 +562,49 @@ def quant_hard_filter(
 
     final_candidates.sort(key=lambda x: x["quant_rank_score"], reverse=True)
     capped = final_candidates[:total_cap]
-    logger.info("第二段量化硬过滤完成，幸存候选股 %d 只", len(capped))
-    return capped
+
+    # 强制纳入用户固定关注清单（pinned_watchlist），支持股票与可转债，绕过硬过滤淘汰
+    raw_pinned = config.get("profile", {}).get("pinned_watchlist", []) or []
+    pinned_items: List[Dict[str, Any]] = []
+    capped_codes = {x["code"]: x for x in capped}
+    for raw_code in raw_pinned:
+        p_code = normalize_stock_code(raw_code)
+        if not p_code:
+            continue
+        if p_code in capped_codes:
+            capped_codes[p_code]["pinned"] = True
+            continue
+        metrics = _compute_stock_quant_metrics(p_code)
+        if not metrics:
+            logger.warning("固定关注标的 %s 行情暂不可用，跳过。", p_code)
+            continue
+        p_name = _fetch_security_name(p_code)
+        b_type = detect_board(p_code)
+        pinned_items.append(
+            {
+                "code": p_code,
+                "name": p_name,
+                "board": b_type,
+                "matched_board": "可转债" if b_type == "bond" else "固定自选",
+                "theme_name": "我的固定关注",
+                "theme_authority_basis": "用户手动加入固定关注清单，重点跟踪其量价与舆情变化。",
+                "theme_catalyst_summary": "结合最新公告、财经新闻与20日线位置评估低吸与风控参考位。",
+                "quant": metrics,
+                "quant_rank_score": 99.0,
+                "pinned": True,
+            }
+        )
+
+    result_list = pinned_items + capped
+    if len(result_list) > total_cap:
+        result_list = pinned_items + capped[: max(0, total_cap - len(pinned_items))]
+
+    logger.info(
+        "第二段量化硬过滤完成，幸存候选 %d 只（含固定关注 %d 只）",
+        len(result_list),
+        len(pinned_items),
+    )
+    return result_list
 
 
 def _calc_shanxi_order_refs(quant: Dict[str, Any], config: Dict[str, Any]) -> Dict[str, Any]:
@@ -581,8 +682,9 @@ def score_candidates_with_llm(
     )
 
     all_scored: List[Dict[str, Any]] = []
+    max_workers = max(1, int(config.get("funnel_settings", {}).get("llm_max_workers", 8)))
 
-    for cand in candidates:
+    def _score_one(cand: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         code = cand["code"]
         name = cand["name"]
         quant = cand["quant"]
@@ -593,7 +695,7 @@ def score_candidates_with_llm(
 
         user_prompt = json.dumps(
             {
-                "stock": {"code": code, "name": name, "board": cand["board"], "matched_board": cand["matched_board"]},
+                "stock": {"code": code, "name": name, "board": cand["board"], "matched_board": cand["matched_board"], "pinned": bool(cand.get("pinned", False))},
                 "theme": {
                     "name": cand["theme_name"],
                     "authority_basis": cand["theme_authority_basis"],
@@ -615,7 +717,7 @@ def score_candidates_with_llm(
             llm_out = llm.call_json(system_prompt, user_prompt)
         except Exception as exc:
             logger.error("个股 %s(%s) 大模型打分失败，跳过: %s", name, code, exc)
-            continue
+            return None
 
         sb = llm_out.get("score_breakdown", {})
         p_auth = max(0, min(40, int(sb.get("policy_authority", 0))))
@@ -650,12 +752,13 @@ def score_candidates_with_llm(
             if x.get("url")
         ][:4]
 
-        scored_record = {
+        return {
             "code": code,
             "name": name,
             "board": cand["board"],
             "matched_board": cand["matched_board"],
             "theme_name": cand["theme_name"],
+            "pinned": bool(cand.get("pinned", False)),
             "locked_at": now_bjt().strftime("%Y-%m-%d %H:%M"),
             "signal": signal,
             "stage": stage,
@@ -680,9 +783,18 @@ def score_candidates_with_llm(
             "invalidation_condition": str(llm_out.get("invalidation_condition", "")),
             "risk_warning": str(llm_out.get("risk_warning", "")),
         }
-        all_scored.append(scored_record)
 
-    all_scored.sort(key=lambda x: x["score_breakdown"]["total_score"], reverse=True)
+    with ThreadPoolExecutor(max_workers=max_workers) as pool:
+        futs = [pool.submit(_score_one, cand) for cand in candidates]
+        for fut in as_completed(futs):
+            rec = fut.result()
+            if rec:
+                all_scored.append(rec)
+
+    all_scored.sort(
+        key=lambda x: (bool(x.get("pinned", False)), x["score_breakdown"]["total_score"]),
+        reverse=True,
+    )
 
     ambush_picks = [
         x

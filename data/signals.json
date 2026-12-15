@@ -57,6 +57,77 @@
   "hot_alerts": [],
   "all_evaluated": [
     {
+      "code": "113710",
+      "name": "四方转债",
+      "board": "bond",
+      "matched_board": "可转债",
+      "theme_name": "我的固定关注",
+      "pinned": true,
+      "locked_at": "2026-12-15 13:33",
+      "signal": "观望过滤",
+      "stage": "潜伏期",
+      "score_breakdown": {
+        "policy_authority": 0,
+        "industry_catalyst": 8,
+        "vertical_media": 5,
+        "price_position": 6,
+        "crowding_penalty": 0,
+        "total_score": 19
+      },
+      "quant": {
+        "latest_date": "2026-12-14",
+        "latest_close": 127.67,
+        "return_5d_pct": 3.25,
+        "return_20d_pct": 4.4,
+        "avg_turnover_20d_cny": 44340740.13,
+        "avg_amplitude_5d_pct": 2.02,
+        "ma20": 125.79,
+        "ma20_diff_pct": 1.49,
+        "volume_ratio": 0.4,
+        "low_10d": 123.37
+      },
+      "order_refs": {
+        "low_buy_range": [
+          125.75,
+          128.95
+        ],
+        "hard_stop_loss": 123.37,
+        "take_profit_ref": 142.99,
+        "stop_loss_pct": -3.37
+      },
+      "crowding_facts": {
+        "em_rank": null,
+        "xq_rank": null,
+        "social_hits": []
+      },
+      "one_line_verdict": "无新催化、缩量贴线，仅观察不追高",
+      "evidence_layers": {
+        "authority": "无官媒或政策定调；仅由用户手动加入固定关注清单，不构成舆情或政策层面的支撑",
+        "industry": "公告、互动易均无新增信息；新闻全为9月23日上市首日内容，包括10.23亿元规模、冷链与罐箱全球前三和开盘涨30%临停，距最新交易日2026-12-14已近三个月，硬逻辑已过期",
+        "sentiment": "东财与雪球人气榜均无排名、没有社交热搜记录，无舆情拥挤；但成交量比仅0.4、20日日均成交额约4434万元，资金关注度持续走低"
+      },
+      "evidence_links": [
+        {
+          "title": "债市异动｜四方转债开盘大涨30% 触发盘中临时停牌",
+          "url": "http://finance.eastmoney.com/a/202609233882279024.html"
+        },
+        {
+          "title": "中证转债指数收跌0.56%，58只可转债收涨",
+          "url": "http://finance.eastmoney.com/a/202609233882424156.html"
+        },
+        {
+          "title": "四方科技：10.23亿元可转债9月23日在上交所上市",
+          "url": "http://finance.eastmoney.com/a/202609183878651866.html"
+        },
+        {
+          "title": "四方科技可转债今日上市 冷链业务提速、罐箱稳居全球前三",
+          "url": "http://finance.eastmoney.com/a/202609233882249136.html"
+        }
+      ],
+      "invalidation_condition": "收盘价跌破10日低点123.37（较127.67约-3.4%）即无条件撤退，不等待5%止损线；若期间正股四方科技放量破位，同步离场",
+      "risk_warning": "上市首日暴涨48.65%后的转债估值与转股溢价仍可能偏高，叠加当前无公告催化、缩量（量比0.4），一旦正股走弱易出现补跌"
+    },
+    {
       "code": "600845",
       "name": "宝信软件",
       "board": "main",

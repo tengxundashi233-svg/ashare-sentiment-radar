@@ -17,8 +17,12 @@ from data_sources import now_bjt
 logger = logging.getLogger("lifecycle_tracker")
 
 
+def _is_convertible_bond(code: str) -> bool:
+    return code.startswith(("110", "111", "113", "118", "123", "127", "128"))
+
+
 def _to_sina_symbol(code: str) -> str:
-    if code.startswith(("6", "9")):
+    if code.startswith(("110", "111", "113", "118", "6", "9")):
         return f"sh{code}"
     if code.startswith(("8", "4")):
         return f"bj{code}"
@@ -26,10 +30,24 @@ def _to_sina_symbol(code: str) -> str:
 
 
 def _fetch_qfq_since(code: str, start_date: str) -> Optional[pd.DataFrame]:
-    """拉取从 start_date（含前5日缓冲）至今的前复权日线，避免分红除权导致收益失真。"""
+    """拉取从 start_date（含前5日缓冲）至今的前复权日线（兼容A股与可转债）。"""
     dt = datetime.strptime(start_date, "%Y-%m-%d") - timedelta(days=5)
     start_str = dt.strftime("%Y%m%d")
     end_str = now_bjt().strftime("%Y%m%d")
+
+    if _is_convertible_bond(code):
+        try:
+            df = ak.bond_zh_hs_cov_daily(symbol=_to_sina_symbol(code))
+            if isinstance(df, pd.DataFrame) and not df.empty:
+                df = df.rename(columns={"date": "日期", "close": "收盘"})
+                df["日期"] = df["日期"].astype(str).str[:10]
+                df = df[df["日期"] >= dt.strftime("%Y-%m-%d")].sort_values("日期").reset_index(drop=True)
+                if not df.empty:
+                    return df
+        except Exception as exc:
+            logger.debug("拉取可转债追踪行情失败 %s: %s", code, exc)
+        return None
+
     try:
         df = ak.stock_zh_a_hist(
             symbol=code,

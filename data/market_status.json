@@ -44,5 +44,16 @@
     "stock_popularity": 0,
     "social_hotsearch": 40
   },
-  "watchlist_share_url": "https://docs.qq.com/sheet/替换为你的共享自选表链接"
+  "watchlist_share_url": "https://docs.qq.com/sheet/替换为你的共享自选表链接",
+  "strategy_config": {
+    "stage2_total_candidates_cap": 200,
+    "stage2_max_candidates_per_theme": 40,
+    "max_return_5d_pct": 10.0,
+    "max_return_20d_pct": 25.0,
+    "min_avg_turnover_20d_yi": 1.5,
+    "pinned_watchlist": [
+      "113710"
+    ],
+    "github_repo": "tengxundashi233-svg/ashare-sentiment-radar"
+  }
 }

@@ -18,7 +18,7 @@
   "market_turnover_yi_cny": null,
   "min_turnover_yi_cny": 8000.0,
   "advice": "指数数据暂不可用，自动上调发布门槛。",
-  "updated_at": "2026-12-15 17:47:54",
+  "updated_at": "2026-12-15 22:44:05",
   "is_trading_day": true,
   "holiday_brief": "",
   "degraded_sources": [

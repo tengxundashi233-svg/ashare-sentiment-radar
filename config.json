@@ -141,7 +141,7 @@
       21,
       22
     ],
-    "dashboard_url": "https://你的看板域名.netlify.app"
+    "dashboard_url": "https://lucky-platypus-0cd272.netlify.app"
   },
   "schedule_utc_cron": [
     "20 0 * * 1-5",

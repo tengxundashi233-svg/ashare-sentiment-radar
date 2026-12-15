@@ -3,342 +3,492 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>A股舆情低位波段雷达 · 山西证券参考看板</title>
+  <title>A-SHARE QUANT RADAR · A股舆情数字波段终端</title>
   <style>
+    :root {
+      --bg: #050a14;
+      --bg-card: rgba(13, 22, 40, 0.82);
+      --bg-card-solid: #0d1628;
+      --bg-elev: rgba(20, 34, 60, 0.72);
+      --border: rgba(56, 189, 248, 0.18);
+      --border-bright: rgba(56, 189, 248, 0.42);
+      --text: #e2e8f0;
+      --text-dim: #94a3b8;
+      --text-muted: #64748b;
+      --cyan: #38bdf8;
+      --cyan-glow: rgba(56, 189, 248, 0.25);
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #fb7185;
+      --up: #ff4d6d;
+      --down: #00e676;
+      --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-      background-color: #f3f5f8;
-      color: #1e293b;
-      padding-bottom: 96px;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.14), transparent 38%),
+        radial-gradient(circle at 85% 12%, rgba(99, 102, 241, 0.12), transparent 36%),
+        linear-gradient(rgba(56, 189, 248, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.035) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px, 24px 24px;
+      color: var(--text);
+      padding-bottom: 100px;
       -webkit-tap-highlight-color: transparent;
       line-height: 1.5;
     }
-    button { font-family: inherit; cursor: pointer; border: none; background: none; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
     input, select { font-family: inherit; }
     a { color: inherit; text-decoration: none; }
-    .container { max-width: 600px; margin: 0 auto; padding: 12px 12px 0; }
+    .container { max-width: 640px; margin: 0 auto; padding: 14px 12px 0; }
     .hidden { display: none !important; }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
-    /* Header */
-    .header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
-    .title { font-size: 18px; font-weight: 700; color: #0f172a; letter-spacing: -0.01em; }
-    .subtitle { font-size: 12px; color: #64748b; margin-top: 2px; }
+    /* Top HUD Header */
+    .header {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 12px; padding: 10px 12px; border-radius: 14px;
+      background: linear-gradient(135deg, rgba(14, 27, 50, 0.92), rgba(8, 15, 30, 0.92));
+      border: 1px solid var(--border);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.08);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .radar-icon { width: 34px; height: 34px; flex-shrink: 0; }
+    @keyframes spinSweep { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes pulseDot { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.85); } }
+    .sweep-arm { transform-origin: 20px 20px; animation: spinSweep 4s linear infinite; }
+    .title { font-size: 16px; font-weight: 700; color: #f8fafc; letter-spacing: 0.02em; display: flex; align-items: center; gap: 6px; }
+    .live-pill {
+      font-size: 9px; font-family: var(--mono); padding: 1px 6px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4);
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .live-dot { width: 5px; height: 5px; border-radius: 999px; background: #34d399; animation: pulseDot 1.6s infinite; }
+    .subtitle { font-size: 11px; color: var(--text-dim); margin-top: 2px; font-family: var(--mono); }
     .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .health-btn {
-      font-size: 11px; padding: 5px 9px; border-radius: 999px; font-weight: 500;
-      border: 1px solid #a7f3d0; background: #d1fae5; color: #047857;
+    .hud-btn {
+      font-size: 11px; padding: 5px 9px; border-radius: 8px; font-weight: 600;
+      border: 1px solid rgba(56, 189, 248, 0.3); background: rgba(56, 189, 248, 0.1); color: #7dd3fc;
+      transition: all 0.15s;
     }
-    .health-btn.warn { border-color: #fcd34d; background: #fef3c7; color: #92400e; }
-    .settings-btn {
-      font-size: 11px; padding: 5px 10px; border-radius: 999px; font-weight: 600;
-      border: 1px solid #cbd5e1; background: #ffffff; color: #1e293b;
-      box-shadow: 0 1px 2px rgba(15,23,42,0.04);
-    }
-    .settings-btn:active { background: #f1f5f9; }
+    .hud-btn:active { background: rgba(56, 189, 248, 0.25); }
+    .hud-btn.ok { border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.12); color: #34d399; }
+    .hud-btn.warn { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.14); color: #fbbf24; }
 
-    /* Regime banner */
+    /* Regime HUD Banner */
     .regime-banner {
-      border-radius: 12px; padding: 12px; margin-bottom: 10px;
-      border: 1px solid #e2e8f0; background: #ffffff;
-      box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+      position: relative; overflow: hidden;
+      border-radius: 14px; padding: 12px 14px; margin-bottom: 10px;
+      border: 1px solid var(--border); background: var(--bg-card);
+      backdrop-filter: blur(10px);
     }
-    .regime-banner.green { border-color: #a7f3d0; background: #ecfdf5; }
-    .regime-banner.yellow { border-color: #fde68a; background: #fffbeb; }
-    .regime-banner.red { border-color: #fecdd3; background: #fff1f2; }
+    .regime-banner::before {
+      content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+      background: var(--cyan);
+    }
+    .regime-banner.green { border-color: rgba(16, 185, 129, 0.35); }
+    .regime-banner.green::before { background: #10b981; box-shadow: 0 0 10px #10b981; }
+    .regime-banner.yellow { border-color: rgba(245, 158, 11, 0.38); }
+    .regime-banner.yellow::before { background: #f59e0b; box-shadow: 0 0 10px #f59e0b; }
+    .regime-banner.red { border-color: rgba(244, 63, 94, 0.42); }
+    .regime-banner.red::before { background: #f43f5e; box-shadow: 0 0 10px #f43f5e; }
     .regime-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .regime-left { display: flex; align-items: center; gap: 8px; }
-    .dot { width: 12px; height: 12px; border-radius: 999px; display: inline-block; background: #cbd5e1; }
-    .dot.green { background: #10b981; }
-    .dot.yellow { background: #f59e0b; }
-    .dot.red { background: #f43f5e; }
-    .regime-label { font-size: 14px; font-weight: 600; color: #0f172a; }
+    .dot { width: 10px; height: 10px; border-radius: 999px; display: inline-block; background: #64748b; }
+    .dot.green { background: #10b981; box-shadow: 0 0 10px #10b981; }
+    .dot.yellow { background: #f59e0b; box-shadow: 0 0 10px #f59e0b; }
+    .dot.red { background: #f43f5e; box-shadow: 0 0 10px #f43f5e; }
+    .regime-label { font-size: 14px; font-weight: 700; color: #f8fafc; }
     .threshold-badge {
-      font-size: 12px; padding: 2px 8px; border-radius: 6px;
-      background: #f1f5f9; color: #334155; font-weight: 500;
+      font-size: 11px; font-family: var(--mono); padding: 3px 9px; border-radius: 6px;
+      background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35);
+      font-weight: 700;
     }
-    .regime-indices { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: #475569; margin-top: 8px; }
-    .regime-advice { font-size: 12px; color: #64748b; margin-top: 6px; }
+    .regime-indices {
+      display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12px; color: #cbd5e1;
+      margin-top: 8px; font-family: var(--mono);
+    }
+    .idx-chip {
+      padding: 2px 8px; border-radius: 6px; background: rgba(30, 41, 59, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.18); font-size: 11px;
+    }
+    .idx-up { color: #ff6b81; }
+    .idx-dn { color: #34d399; }
+    .regime-advice { font-size: 11px; color: var(--text-dim); margin-top: 7px; }
     .holiday-box {
-      margin-top: 8px; padding: 10px; border-radius: 8px;
-      background: #fffbeb; border: 1px solid #fde68a; font-size: 12px; color: #78350f;
+      margin-top: 8px; padding: 8px 10px; border-radius: 8px;
+      background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35);
+      font-size: 12px; color: #fde68a;
     }
 
     /* Disclaimer */
     .disclaimer {
-      font-size: 11px; line-height: 1.5; color: #64748b;
-      background: #f1f5f9; border: 1px solid #e2e8f0;
+      font-size: 10.5px; line-height: 1.5; color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(148, 163, 184, 0.14);
       border-radius: 8px; padding: 6px 10px; margin-bottom: 10px;
     }
 
-    /* KPI Grid */
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    /* KPI Digital Readouts */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    @media (max-width: 480px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
     .kpi-card {
-      background: #ffffff; border-radius: 12px; padding: 11px 12px;
-      border: 1px solid #f1f5f9; box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+      background: var(--bg-card); border-radius: 12px; padding: 10px 11px;
+      border: 1px solid var(--border); position: relative; overflow: hidden;
     }
-    .kpi-title { font-size: 11px; color: #64748b; }
-    .kpi-val-row { margin-top: 3px; display: flex; align-items: baseline; gap: 4px; }
-    .kpi-val { font-size: 22px; font-weight: 700; color: #0f172a; }
-    .kpi-val.danger { color: #e11d48; }
-    .kpi-unit { font-size: 11px; color: #94a3b8; }
+    .kpi-card::after {
+      content: ""; position: absolute; top: 0; right: 0; width: 28px; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cyan));
+    }
+    .kpi-title { font-size: 10.5px; color: var(--text-dim); letter-spacing: 0.02em; }
+    .kpi-val-row { margin-top: 4px; display: flex; align-items: baseline; gap: 4px; }
+    .kpi-val { font-size: 22px; font-weight: 800; color: #f8fafc; font-family: var(--mono); text-shadow: 0 0 12px rgba(56, 189, 248, 0.25); }
+    .kpi-val.danger { color: #fb7185; text-shadow: 0 0 12px rgba(251, 113, 133, 0.3); }
+    .kpi-unit { font-size: 10.5px; color: var(--text-muted); font-family: var(--mono); }
 
-    /* Visualization Panel */
+    /* Visualization Cyber Panel */
     .viz-panel {
-      background: #ffffff; border-radius: 14px; padding: 12px; margin-bottom: 12px;
-      border: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+      background: var(--bg-card); border-radius: 16px; padding: 14px; margin-bottom: 12px;
+      border: 1px solid var(--border); box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
     }
-    .viz-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-    .viz-title { font-size: 13px; font-weight: 700; color: #0f172a; }
-    .viz-sub { font-size: 11px; color: #64748b; }
-    .viz-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
-    .viz-block-title { font-size: 11px; font-weight: 600; color: #475569; margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .viz-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .viz-title { font-size: 13px; font-weight: 700; color: #f8fafc; display: flex; align-items: center; gap: 6px; }
+    .viz-tag { font-size: 9.5px; font-family: var(--mono); padding: 2px 6px; border-radius: 4px; background: rgba(56, 189, 248, 0.14); color: #38bdf8; }
+    .viz-sub { font-size: 11px; color: var(--text-muted); }
+
+    .viz-top-row { display: grid; grid-template-columns: 150px 1fr; gap: 12px; align-items: center; margin-bottom: 14px; }
+    @media (max-width: 440px) { .viz-top-row { grid-template-columns: 1fr; } }
+    .donut-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .viz-block-title {
+      font-size: 11px; font-weight: 600; color: #94a3b8; margin-bottom: 7px;
+      display: flex; justify-content: space-between; align-items: center;
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+
+    /* Scatter Plot SVG Container */
+    .scatter-box {
+      background: rgba(5, 10, 20, 0.7); border: 1px solid rgba(56, 189, 248, 0.16);
+      border-radius: 12px; padding: 10px 10px 6px; margin-bottom: 14px;
+    }
+    .scatter-svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .scatter-dot { cursor: pointer; transition: r 0.15s, opacity 0.15s; }
+    .scatter-legend {
+      display: flex; flex-wrap: wrap; gap: 8px 12px; margin-top: 6px;
+      font-size: 10px; color: var(--text-dim); font-family: var(--mono);
+    }
+    .leg-item { display: inline-flex; align-items: center; gap: 4px; }
+    .leg-dot { width: 7px; height: 7px; border-radius: 999px; display: inline-block; }
+
+    /* Energy Bars */
     .bar-list { display: flex; flex-direction: column; gap: 6px; }
     .bar-item {
-      display: grid; grid-template-columns: 112px 1fr 56px; align-items: center; gap: 8px;
-      padding: 3px 4px; border-radius: 6px; cursor: pointer; transition: background 0.15s;
+      display: grid; grid-template-columns: 116px 1fr 64px; align-items: center; gap: 8px;
+      padding: 4px 6px; border-radius: 8px; cursor: pointer; transition: background 0.15s;
+      border: 1px solid transparent;
     }
-    .bar-item:hover, .bar-item.active { background: #eff6ff; }
-    .bar-name { font-size: 11px; color: #334155; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .bar-track { height: 10px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #3b82f6, #2563eb); transition: width 0.3s; }
-    .bar-fill.tier-high { background: linear-gradient(90deg, #10b981, #059669); }
-    .bar-fill.tier-mid { background: linear-gradient(90deg, #3b82f6, #2563eb); }
-    .bar-fill.tier-warm { background: linear-gradient(90deg, #f59e0b, #d97706); }
-    .bar-fill.tier-low { background: #94a3b8; }
-    .bar-num { font-size: 11px; color: #475569; text-align: right; font-variant-numeric: tabular-nums; }
-    .active-chip-row { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid #f1f5f9; font-size: 11px; color: #2563eb; }
-    .clear-chip-btn { font-size: 11px; color: #64748b; text-decoration: underline; }
+    .bar-item:hover, .bar-item.active {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.32);
+    }
+    .bar-name { font-size: 11px; color: #cbd5e1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bar-track { height: 8px; background: rgba(30, 41, 59, 0.9); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #0284c7, #38bdf8); box-shadow: 0 0 8px rgba(56, 189, 248, 0.45); transition: width 0.3s; }
+    .bar-fill.tier-high { background: linear-gradient(90deg, #059669, #34d399); box-shadow: 0 0 8px rgba(16, 185, 129, 0.5); }
+    .bar-fill.tier-mid { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+    .bar-fill.tier-warm { background: linear-gradient(90deg, #d97706, #fbbf24); box-shadow: 0 0 8px rgba(245, 158, 11, 0.4); }
+    .bar-fill.tier-low { background: #475569; box-shadow: none; }
+    .bar-num { font-size: 11px; color: #94a3b8; text-align: right; font-family: var(--mono); }
+    .active-chip-row {
+      display: flex; align-items: center; justify-content: space-between; margin-top: 10px;
+      padding-top: 8px; border-top: 1px solid rgba(56, 189, 248, 0.15); font-size: 11px; color: #38bdf8;
+    }
+    .clear-chip-btn { font-size: 11px; color: #94a3b8; text-decoration: underline; }
 
     /* Tabs */
     .tabs {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-      background: #e2e8f0; padding: 4px; border-radius: 12px; margin-bottom: 10px;
+      background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border);
+      padding: 4px; border-radius: 12px; margin-bottom: 10px;
     }
-    .tab-btn { padding: 8px 4px; border-radius: 8px; font-size: 12px; font-weight: 500; color: #475569; }
-    .tab-btn.active { background: #ffffff; color: #0f172a; box-shadow: 0 1px 2px rgba(15,23,42,0.08); }
+    .tab-btn { padding: 8px 4px; border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--text-dim); transition: all 0.15s; }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(99, 102, 241, 0.22));
+      color: #f8fafc; border: 1px solid rgba(56, 189, 248, 0.4);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.15);
+    }
 
     /* Search & Sort */
     .toolbar { display: flex; gap: 8px; margin-bottom: 8px; }
     .search-input {
-      flex: 1; padding: 8px 10px; border-radius: 10px; border: 1px solid #cbd5e1;
-      background: #ffffff; font-size: 12px; color: #0f172a; outline: none;
+      flex: 1; padding: 8px 11px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg-card); font-size: 12px; color: #f8fafc; outline: none;
     }
-    .search-input:focus { border-color: #2563eb; }
+    .search-input::placeholder { color: #64748b; }
+    .search-input:focus { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.15); }
     .sort-select {
-      padding: 8px 8px; border-radius: 10px; border: 1px solid #cbd5e1;
-      background: #ffffff; font-size: 12px; color: #334155; outline: none;
+      padding: 8px 8px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg-card-solid); font-size: 12px; color: #e2e8f0; outline: none;
     }
 
     /* Filter pills */
     .filters { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; overflow-x: auto; padding-bottom: 2px; }
     .flt-btn {
-      font-size: 12px; padding: 5px 11px; border-radius: 999px; flex-shrink: 0;
-      background: #ffffff; color: #475569; border: 1px solid #e2e8f0;
+      font-size: 11.5px; padding: 5px 11px; border-radius: 999px; flex-shrink: 0;
+      background: rgba(15, 23, 42, 0.8); color: var(--text-dim); border: 1px solid rgba(148, 163, 184, 0.2);
     }
-    .flt-btn.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+    .flt-btn.active {
+      background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border-color: var(--cyan);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
+    }
 
-    /* Cards */
+    /* Stock Cards */
     .cards { display: flex; flex-direction: column; gap: 12px; }
     .empty-card {
-      background: #ffffff; border-radius: 16px; padding: 32px 16px;
-      text-align: center; font-size: 12px; color: #64748b;
-      border: 1px dashed #cbd5e1;
+      background: var(--bg-card); border-radius: 16px; padding: 32px 16px;
+      text-align: center; font-size: 12px; color: var(--text-dim);
+      border: 1px dashed rgba(56, 189, 248, 0.28);
     }
     .card {
-      background: #ffffff; border-radius: 16px; padding: 14px;
-      border: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+      background: var(--bg-card); border-radius: 16px; padding: 14px;
+      border: 1px solid var(--border); box-shadow: 0 4px 20px rgba(0, 0, 0, 0.28);
+      position: relative;
     }
-    .card.border-pinned { border-color: #f59e0b; box-shadow: 0 0 0 1px #fef3c7; }
-    .card.border-danger { border-color: #fb7185; box-shadow: 0 0 0 1px #fecdd3; }
-    .card.border-warn { border-color: #fbbf24; box-shadow: 0 0 0 1px #fde68a; }
-    .card.border-hot { border-color: #fecdd3; }
+    .card.border-pinned { border-color: rgba(245, 158, 11, 0.65); box-shadow: 0 0 18px rgba(245, 158, 11, 0.12); }
+    .card.border-danger { border-color: rgba(244, 63, 94, 0.7); box-shadow: 0 0 18px rgba(244, 63, 94, 0.15); }
+    .card.border-warn { border-color: rgba(245, 158, 11, 0.6); }
+    .card.border-hot { border-color: rgba(244, 63, 94, 0.45); }
 
     .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
     .name-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .stock-name { font-size: 16px; font-weight: 700; color: #0f172a; }
+    .stock-name { font-size: 16px; font-weight: 700; color: #f8fafc; }
     .code-btn {
-      padding: 2px 8px; border-radius: 6px; background: #f1f5f9;
-      font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      color: #334155; border: 1px solid #e2e8f0;
+      padding: 2px 8px; border-radius: 6px; background: rgba(56, 189, 248, 0.1);
+      font-size: 12px; font-family: var(--mono); color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.28);
     }
-    .code-btn:active { background: #dbeafe; }
+    .code-btn:active { background: rgba(56, 189, 248, 0.28); }
     .pin-badge {
-      font-size: 10px; padding: 2px 6px; border-radius: 999px; font-weight: 600;
-      background: #fef3c7; color: #92400e; border: 1px solid #fde68a;
+      font-size: 10px; padding: 2px 7px; border-radius: 999px; font-weight: 600;
+      background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4);
     }
-    .stage-pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 500; background: #f1f5f9; color: #475569; }
-    .stage-ambush { background: #d1fae5; color: #065f46; }
-    .stage-ferment { background: #dbeafe; color: #1e40af; }
-    .stage-climax { background: #ffe4e6; color: #9f1239; }
-    .theme-meta { font-size: 11px; color: #64748b; margin-top: 4px; }
+    .stage-pill { font-size: 10.5px; padding: 2px 8px; border-radius: 999px; font-weight: 600; background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+    .stage-ambush { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .stage-ferment { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .stage-climax { background: rgba(244, 63, 94, 0.18); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.4); }
+    .theme-meta { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
 
     .score-col { text-align: right; flex-shrink: 0; }
     .signal-pill {
-      display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 6px;
-      font-weight: 600; color: #ffffff; background: #94a3b8;
+      display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 6px;
+      font-weight: 700; color: #f8fafc; background: #475569;
     }
-    .sig-ambush { background: #059669; }
-    .sig-ferment { background: #2563eb; }
-    .sig-hot { background: #e11d48; }
-    .score-num { font-size: 12px; font-weight: 700; color: #1e293b; margin-top: 4px; }
+    .sig-ambush { background: linear-gradient(135deg, #059669, #10b981); box-shadow: 0 0 10px rgba(16, 185, 129, 0.4); }
+    .sig-ferment { background: linear-gradient(135deg, #0284c7, #38bdf8); }
+    .sig-hot { background: linear-gradient(135deg, #be123c, #f43f5e); box-shadow: 0 0 10px rgba(244, 63, 94, 0.4); }
+    .score-num { font-size: 14px; font-weight: 800; color: #38bdf8; margin-top: 4px; font-family: var(--mono); }
 
-    .verdict { font-size: 12px; color: #334155; margin-top: 10px; font-weight: 500; line-height: 1.55; }
+    .verdict { font-size: 12.5px; color: #e2e8f0; margin-top: 10px; font-weight: 500; line-height: 1.55; }
     .manual-note {
-      margin-top: 8px; padding: 8px; border-radius: 8px;
-      background: #eef2ff; border: 1px solid #e0e7ff; font-size: 12px; color: #312e81;
+      margin-top: 8px; padding: 8px 10px; border-radius: 8px;
+      background: rgba(99, 102, 241, 0.14); border: 1px solid rgba(99, 102, 241, 0.35);
+      font-size: 12px; color: #c7d2fe;
     }
     .alerts-wrap { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
-    .alert-box { font-size: 12px; padding: 6px 10px; border-radius: 8px; }
-    .alert-danger { background: #fff1f2; color: #9f1239; border: 1px solid #fecdd3; }
-    .alert-warn { background: #fffbeb; color: #78350f; border: 1px solid #fde68a; }
+    .alert-box { font-size: 12px; padding: 7px 10px; border-radius: 8px; }
+    .alert-danger { background: rgba(244, 63, 94, 0.14); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.4); }
+    .alert-warn { background: rgba(245, 158, 11, 0.14); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.4); }
+
+    /* Mini 5-factor score meter on every card */
+    .factor-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px;
+    }
+    .f-cell { background: rgba(5, 10, 20, 0.55); border-radius: 8px; padding: 5px 7px; border: 1px solid rgba(148, 163, 184, 0.12); }
+    .f-top { display: flex; justify-content: space-between; font-size: 10px; color: var(--text-dim); font-family: var(--mono); }
+    .f-bar { height: 4px; background: rgba(51, 65, 85, 0.8); border-radius: 999px; margin-top: 4px; overflow: hidden; }
+    .f-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #0284c7, #38bdf8); }
 
     /* Metrics row */
     .metrics-grid {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-      margin-top: 12px; background: #f8fafc; border: 1px solid #f1f5f9;
-      border-radius: 12px; padding: 8px; text-align: center;
+      margin-top: 10px; background: rgba(5, 10, 20, 0.65); border: 1px solid rgba(56, 189, 248, 0.12);
+      border-radius: 10px; padding: 8px; text-align: center;
     }
-    .m-label { font-size: 10px; color: #94a3b8; }
-    .m-val { font-size: 12px; font-weight: 600; color: #334155; margin-top: 2px; }
-    .up-color { color: #dc2626 !important; }
-    .down-color { color: #16a34a !important; }
-    .flat-color { color: #64748b !important; }
+    .m-label { font-size: 10px; color: var(--text-muted); }
+    .m-val { font-size: 12.5px; font-weight: 700; color: #e2e8f0; margin-top: 2px; font-family: var(--mono); }
+    .up-color { color: var(--up) !important; }
+    .down-color { color: var(--down) !important; }
+    .flat-color { color: #94a3b8 !important; }
 
-    /* Order refs */
+    /* Price Gauge Bar (Stop -> Buy -> Current -> TP) */
     .order-box {
       margin-top: 10px; border-radius: 12px; padding: 10px;
-      background: #eff6ff; border: 1px solid #dbeafe;
+      background: rgba(14, 116, 144, 0.1); border: 1px solid rgba(56, 189, 248, 0.22);
     }
-    .order-title { font-size: 11px; font-weight: 600; color: #1e3a8a; margin-bottom: 6px; }
+    .order-title {
+      font-size: 11px; font-weight: 600; color: #7dd3fc; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .gauge-track {
+      position: relative; height: 8px; border-radius: 999px; margin: 6px 2px 10px;
+      background: linear-gradient(90deg, rgba(16,185,129,0.55) 0%, rgba(56,189,248,0.45) 28%, rgba(244,63,94,0.55) 100%);
+    }
+    .gauge-zone {
+      position: absolute; top: -2px; bottom: -2px; border-radius: 4px;
+      background: rgba(56, 189, 248, 0.35); border: 1px solid #38bdf8;
+    }
+    .gauge-cursor {
+      position: absolute; top: 50%; width: 12px; height: 12px; border-radius: 999px;
+      background: #ffffff; border: 2px solid #38bdf8; transform: translate(-50%, -50%);
+      box-shadow: 0 0 10px #38bdf8;
+    }
     .order-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
-    .order-cell { background: #ffffff; border-radius: 8px; padding: 6px 4px; border: 1px solid #dbeafe; }
-    .order-cell.stop { border-color: #a7f3d0; }
-    .order-cell.tp { border-color: #fecdd3; }
-    .order-k { font-size: 10px; color: #64748b; }
-    .order-k.stop { color: #047857; }
-    .order-k.tp { color: #be123c; }
-    .order-v { font-size: 11px; font-weight: 700; color: #1e293b; margin-top: 2px; }
-    .order-v.stop { color: #047857; }
-    .order-v.tp { color: #dc2626; }
+    .order-cell { background: rgba(5, 10, 20, 0.65); border-radius: 8px; padding: 6px 4px; border: 1px solid rgba(56, 189, 248, 0.16); }
+    .order-cell.stop { border-color: rgba(16, 185, 129, 0.35); }
+    .order-cell.tp { border-color: rgba(244, 63, 94, 0.35); }
+    .order-k { font-size: 10px; color: var(--text-dim); }
+    .order-k.stop { color: #34d399; }
+    .order-k.tp { color: #fb7185; }
+    .order-v { font-size: 11.5px; font-weight: 700; color: #f8fafc; margin-top: 2px; font-family: var(--mono); }
+    .order-v.stop { color: #34d399; }
+    .order-v.tp { color: #ff6b81; }
 
     /* Details accordion */
     details { margin-top: 10px; }
     details summary {
-      list-style: none; font-size: 12px; color: #2563eb; font-weight: 500;
+      list-style: none; font-size: 12px; color: #38bdf8; font-weight: 600;
       cursor: pointer; display: flex; align-items: center; justify-content: space-between;
       padding: 4px 0; user-select: none;
     }
     details summary::-webkit-details-marker { display: none; }
-    .caret { font-size: 11px; color: #94a3b8; transition: transform 0.2s; }
+    .caret { font-size: 11px; color: #64748b; transition: transform 0.2s; }
     details[open] .caret { transform: rotate(180deg); }
     .ev-body {
-      margin-top: 8px; padding-top: 8px; border-top: 1px solid #f1f5f9;
-      display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: #475569;
+      margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(56, 189, 248, 0.14);
+      display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: #cbd5e1;
     }
-    .score-pills { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; }
-    .sp { padding: 2px 8px; border-radius: 6px; background: #f1f5f9; color: #334155; }
-    .sp.pen { background: #ffe4e6; color: #be123c; }
+    .score-pills { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; font-family: var(--mono); }
+    .sp { padding: 2px 8px; border-radius: 6px; background: rgba(30, 41, 59, 0.9); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.2); }
+    .sp.pen { background: rgba(244, 63, 94, 0.18); color: #fda4af; border-color: rgba(244, 63, 94, 0.4); }
     .inval-box {
-      padding: 8px; border-radius: 8px; background: #fff1f2;
-      border: 1px solid #ffe4e6; color: #881337;
+      padding: 8px 10px; border-radius: 8px; background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.35); color: #fecdd3;
     }
-    .risk-line { font-size: 11px; color: #64748b; }
+    .risk-line { font-size: 11px; color: var(--text-dim); }
     .links-row {
-      padding-top: 6px; border-top: 1px solid #f1f5f9;
+      padding-top: 6px; border-top: 1px solid rgba(56, 189, 248, 0.12);
       display: flex; flex-wrap: wrap; gap: 8px;
     }
     .ev-link {
-      font-size: 11px; color: #2563eb; text-decoration: underline;
+      font-size: 11px; color: #38bdf8; text-decoration: underline;
       max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
 
     /* Footer */
     .footer-bar {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
-      background: rgba(255,255,255,0.96); border-top: 1px solid #e2e8f0;
-      padding: 10px 12px;
+      background: rgba(5, 10, 20, 0.94); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border); padding: 10px 12px;
     }
     .footer-inner {
-      max-width: 600px; margin: 0 auto;
+      max-width: 640px; margin: 0 auto;
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
     }
-    .footer-tip { font-size: 11px; color: #64748b; line-height: 1.35; }
+    .footer-tip { font-size: 11px; color: var(--text-dim); line-height: 1.35; }
     .watchlist-btn {
       flex-shrink: 0; padding: 8px 14px; border-radius: 8px;
-      background: #2563eb; color: #ffffff; font-size: 12px; font-weight: 500;
+      background: linear-gradient(135deg, #0284c7, #2563eb); color: #ffffff;
+      font-size: 12px; font-weight: 600; box-shadow: 0 0 14px rgba(37, 99, 235, 0.4);
     }
 
     /* Modals */
     .modal-mask {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.48); z-index: 40;
-      display: flex; align-items: center; justify-content: center; padding: 14px;
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(4px);
+      z-index: 40; display: flex; align-items: center; justify-content: center; padding: 14px;
     }
     .modal-card {
-      background: #ffffff; border-radius: 16px; max-width: 420px; width: 100%;
-      max-height: 88vh; overflow-y: auto;
-      padding: 16px; box-shadow: 0 12px 28px rgba(0,0,0,0.2);
+      background: #0d1628; border-radius: 16px; max-width: 430px; width: 100%;
+      max-height: 88vh; overflow-y: auto; border: 1px solid var(--border-bright);
+      padding: 16px; box-shadow: 0 16px 40px rgba(0,0,0,0.6); color: var(--text);
     }
     .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-    .modal-title { font-size: 15px; font-weight: 700; color: #0f172a; }
+    .modal-title { font-size: 15px; font-weight: 700; color: #f8fafc; }
     .modal-close { font-size: 22px; color: #94a3b8; line-height: 1; padding: 0 4px; }
-    .modal-body { font-size: 12px; color: #475569; display: flex; flex-direction: column; gap: 10px; }
+    .modal-body { font-size: 12px; color: #cbd5e1; display: flex; flex-direction: column; gap: 10px; }
     .modal-row { display: flex; justify-content: space-between; }
-    .modal-warn { color: #b45309; }
+    .modal-warn { color: #fbbf24; }
 
     /* Strategy Settings Form */
     .form-group { display: flex; flex-direction: column; gap: 5px; }
-    .form-label { font-size: 12px; font-weight: 600; color: #1e293b; display: flex; justify-content: space-between; }
-    .form-hint { font-size: 11px; color: #64748b; }
+    .form-label { font-size: 12px; font-weight: 600; color: #e2e8f0; display: flex; justify-content: space-between; }
+    .form-hint { font-size: 11px; color: var(--text-muted); }
     .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .num-input {
-      width: 100%; padding: 7px 10px; border-radius: 8px; border: 1px solid #cbd5e1;
-      font-size: 13px; color: #0f172a; background: #f8fafc;
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+      font-size: 13px; color: #f8fafc; background: rgba(5, 10, 20, 0.8); font-family: var(--mono);
     }
     .pin-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
     .pin-tag {
       display: inline-flex; align-items: center; gap: 5px;
-      padding: 3px 9px; border-radius: 999px; background: #fef3c7; color: #92400e;
-      font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 600;
-      border: 1px solid #fde68a;
+      padding: 3px 9px; border-radius: 999px; background: rgba(245, 158, 11, 0.18); color: #fbbf24;
+      font-size: 12px; font-family: var(--mono); font-weight: 600;
+      border: 1px solid rgba(245, 158, 11, 0.4);
     }
-    .pin-tag button { color: #b45309; font-size: 14px; line-height: 1; }
+    .pin-tag button { color: #fde68a; font-size: 14px; line-height: 1; }
     .add-pin-row { display: flex; gap: 6px; }
     .btn-primary {
       width: 100%; padding: 9px 12px; border-radius: 10px;
-      background: #2563eb; color: #ffffff; font-size: 13px; font-weight: 600;
-      text-align: center; display: block;
+      background: linear-gradient(135deg, #0284c7, #2563eb); color: #ffffff;
+      font-size: 13px; font-weight: 600; text-align: center; display: block;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.3);
     }
-    .btn-primary:active { background: #1d4ed8; }
     .btn-secondary {
       width: 100%; padding: 8px 12px; border-radius: 10px;
-      background: #f1f5f9; color: #1e293b; font-size: 12px; font-weight: 600;
-      border: 1px solid #cbd5e1; text-align: center; display: block;
+      background: rgba(30, 41, 59, 0.85); color: #e2e8f0; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); text-align: center; display: block;
     }
     .btn-sm {
-      padding: 7px 12px; border-radius: 8px; background: #0f172a; color: #ffffff;
+      padding: 7px 12px; border-radius: 8px; background: #0284c7; color: #ffffff;
       font-size: 12px; font-weight: 600; flex-shrink: 0;
     }
-    .divider { border-top: 1px solid #e2e8f0; margin: 4px 0; }
+    .divider { border-top: 1px solid rgba(56, 189, 248, 0.15); margin: 4px 0; }
 
     .toast {
       position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
-      background: rgba(15,23,42,0.92); color: #ffffff; font-size: 12px;
+      background: rgba(14, 27, 50, 0.96); color: #7dd3fc; font-size: 12px;
       padding: 8px 16px; border-radius: 999px; z-index: 50; white-space: nowrap;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      border: 1px solid var(--border-bright); box-shadow: 0 4px 18px rgba(0,0,0,0.5);
     }
   </style>
 </head>
 <body>
   <div class="container">
     <header class="header">
-      <div>
-        <h1 class="title">A股舆情波段雷达</h1>
-        <p class="subtitle">更新于 <span id="updated-at">--</span></p>
+      <div class="brand">
+        <svg class="radar-icon" viewBox="0 0 40 40" fill="none">
+          <circle cx="20" cy="20" r="18" stroke="rgba(56,189,248,0.28)" stroke-width="1.2"/>
+          <circle cx="20" cy="20" r="12" stroke="rgba(56,189,248,0.2)" stroke-width="1"/>
+          <circle cx="20" cy="20" r="6" stroke="rgba(56,189,248,0.2)" stroke-width="1"/>
+          <line x1="20" y1="2" x2="20" y2="38" stroke="rgba(56,189,248,0.16)" stroke-width="1"/>
+          <line x1="2" y1="20" x2="38" y2="20" stroke="rgba(56,189,248,0.16)" stroke-width="1"/>
+          <g class="sweep-arm">
+            <path d="M20 20 L20 2 A18 18 0 0 1 35.6 11 Z" fill="rgba(56,189,248,0.28)"/>
+            <line x1="20" y1="20" x2="20" y2="2" stroke="#38bdf8" stroke-width="1.5"/>
+          </g>
+          <circle cx="20" cy="20" r="2.2" fill="#38bdf8"/>
+          <circle cx="28" cy="13" r="1.8" fill="#10b981"/>
+        </svg>
+        <div>
+          <h1 class="title">
+            A股舆情数字雷达
+            <span class="live-pill"><span class="live-dot"></span>QUANT</span>
+          </h1>
+          <p class="subtitle">SYNC <span id="updated-at">--</span></p>
+        </div>
       </div>
       <div class="header-actions">
-        <button id="source-health-btn" onclick="toggleHealthModal()" class="health-btn">信源正常</button>
-        <button onclick="openSettingsModal()" class="settings-btn">⚙️ 策略设置</button>
+        <button id="source-health-btn" onclick="toggleHealthModal()" class="hud-btn ok">信源正常</button>
+        <button onclick="openSettingsModal()" class="hud-btn">⚙️ 策略</button>
       </div>
     </header>
 
@@ -348,7 +498,7 @@
           <span id="regime-dot" class="dot"></span>
           <span id="regime-label" class="regime-label">正在加载大盘状态...</span>
         </div>
-        <span id="regime-threshold" class="threshold-badge">门槛 -- 分</span>
+        <span id="regime-threshold" class="threshold-badge">THRESHOLD --</span>
       </div>
       <div id="regime-indices" class="regime-indices"></div>
       <p id="regime-advice" class="regime-advice"></p>
@@ -356,22 +506,22 @@
     </section>
 
     <div class="disclaimer">
-      仅作公开舆情与量化数据研究记录，不构成投资建议；请结合山西证券（汇通启富）止损与条件单工具独立决策，盈亏自负。
+      SYSTEM NOTICE · 仅作公开舆情与量化数据研究记录，不构成投资建议；请结合山西证券（汇通启富）止损与条件单工具独立决策。
     </div>
 
     <section class="kpi-grid">
       <div class="kpi-card">
-        <div class="kpi-title">当前活跃潜伏 / 已评估</div>
+        <div class="kpi-title">活跃潜伏 / 总评估</div>
         <div class="kpi-val-row">
           <span id="kpi-ambush" class="kpi-val">--</span>
-          <span class="kpi-unit">/ <span id="kpi-total-eval">0</span> 只</span>
+          <span class="kpi-unit">/ <span id="kpi-total-eval">0</span></span>
         </div>
       </div>
       <div class="kpi-card">
         <div class="kpi-title">15日追踪预警</div>
         <div class="kpi-val-row">
           <span id="kpi-alerts" class="kpi-val danger">--</span>
-          <span class="kpi-unit">只</span>
+          <span class="kpi-unit">ALERTS</span>
         </div>
       </div>
       <div class="kpi-card">
@@ -392,25 +542,52 @@
 
     <section id="viz-panel" class="viz-panel hidden">
       <div class="viz-head">
-        <span class="viz-title">📊 今日扫描可视化概览</span>
-        <span class="viz-sub">点击柱条可联动筛选下方卡片</span>
+        <span class="viz-title">
+          📊 量化数字矩阵
+          <span class="viz-tag">SVG LIVE</span>
+        </span>
+        <span class="viz-sub">点击图表节点 / 柱条可联动筛选</span>
       </div>
-      <div class="viz-grid">
+
+      <!-- 2D Quant Scatter Plot -->
+      <div class="scatter-box">
+        <div class="viz-block-title">
+          <span>二维量价×舆情散点图（X: 近5日涨跌% / Y: AI综合得分）</span>
+          <span id="scatter-hover-tip" style="color:#38bdf8"></span>
+        </div>
+        <svg id="scatter-svg" class="scatter-svg" viewBox="0 0 560 190"></svg>
+        <div class="scatter-legend">
+          <span class="leg-item"><span class="leg-dot" style="background:#fbbf24"></span>⭐ 固定关注</span>
+          <span class="leg-item"><span class="leg-dot" style="background:#10b981"></span>高分潜伏(≥70)</span>
+          <span class="leg-item"><span class="leg-dot" style="background:#38bdf8"></span>发酵跟踪(50-69)</span>
+          <span class="leg-item"><span class="leg-dot" style="background:#64748b"></span>观望(&lt;50)</span>
+          <span class="leg-item" style="color:#38bdf8">┄ 虚线: 生效门槛</span>
+        </div>
+      </div>
+
+      <!-- Donut + Tier Bars -->
+      <div class="viz-top-row">
+        <div class="donut-wrap">
+          <svg id="donut-svg" width="132" height="132" viewBox="0 0 132 132"></svg>
+        </div>
         <div>
           <div class="viz-block-title">
             <span>评分梯队分布</span>
-            <span id="viz-tier-summary"></span>
+            <span id="viz-tier-summary" class="mono"></span>
           </div>
           <div id="viz-tier-bars" class="bar-list"></div>
         </div>
-        <div>
-          <div class="viz-block-title">
-            <span>催化方向分布（数量 / 均分）</span>
-            <span id="viz-theme-summary"></span>
-          </div>
-          <div id="viz-theme-bars" class="bar-list"></div>
-        </div>
       </div>
+
+      <!-- Theme Energy Bars -->
+      <div>
+        <div class="viz-block-title">
+          <span>主线催化方向能量（入围数 / 均分）</span>
+          <span id="viz-theme-summary" class="mono"></span>
+        </div>
+        <div id="viz-theme-bars" class="bar-list"></div>
+      </div>
+
       <div id="viz-active-filter" class="active-chip-row hidden">
         <span id="viz-active-text"></span>
         <button onclick="clearVizFilter()" class="clear-chip-btn">清除图表筛选</button>
@@ -447,7 +624,7 @@
   <div class="footer-bar">
     <div class="footer-inner">
       <div class="footer-tip">
-        点击代码自动复制，可直接切回<strong style="color:#334155">汇通启富</strong>粘贴加自选
+        点击代码自动复制，切回<strong style="color:#f8fafc">山西证券 · 汇通启富</strong>粘贴加自选
       </div>
       <a id="watchlist-link" href="#watchlist-placeholder" target="_blank" rel="noopener" class="watchlist-btn">
         共享自选池 →
@@ -459,7 +636,7 @@
   <div id="health-modal" class="modal-mask hidden" onclick="toggleHealthModal()">
     <div class="modal-card" onclick="event.stopPropagation()">
       <div class="modal-head">
-        <h3 class="modal-title">6 大信源最近一次抓取状态</h3>
+        <h3 class="modal-title">6 大信源节点健康度</h3>
         <button onclick="toggleHealthModal()" class="modal-close">&times;</button>
       </div>
       <div id="health-modal-body" class="modal-body"></div>
@@ -470,20 +647,18 @@
   <div id="settings-modal" class="modal-mask hidden" onclick="closeSettingsModal()">
     <div class="modal-card" onclick="event.stopPropagation()">
       <div class="modal-head">
-        <h3 class="modal-title">⚙️ 策略参数与固定关注设置</h3>
+        <h3 class="modal-title">⚙️ 量化策略与固定关注配置</h3>
         <button onclick="closeSettingsModal()" class="modal-close">&times;</button>
       </div>
       <div class="modal-body">
         <div class="form-group">
-          <label class="form-label">
-            <span>⭐ 我的固定关注清单（支持A股与可转债）</span>
-          </label>
+          <label class="form-label"><span>⭐ 我的固定关注清单（支持A股与可转债）</span></label>
           <div id="pinned-tags" class="pin-tags"></div>
           <div class="add-pin-row">
             <input id="new-pin-input" type="text" class="num-input" placeholder="输入6位代码，如 113710 或 600519" maxlength="10" />
             <button onclick="addPinnedCode()" class="btn-sm">添加</button>
           </div>
-          <div class="form-hint">固定关注标的会绕过涨幅/板块过滤，每次扫描强制拉取行情与舆情打分。</div>
+          <div class="form-hint">固定关注标的会绕过涨幅/板块硬过滤，每次扫描强制拉取行情与舆情打分。</div>
         </div>
 
         <div class="form-grid-2">
@@ -513,9 +688,7 @@
         <div class="divider"></div>
 
         <div class="form-group">
-          <label class="form-label">
-            <span>云端一键保存并扫描（可选 GitHub Token）</span>
-          </label>
+          <label class="form-label"><span>云端一键保存并扫描（可选 GitHub Token）</span></label>
           <input id="gh-token-input" type="password" class="num-input" placeholder="填入 ghp_...（仅保存在你手机本地浏览器）" />
           <div class="form-hint">填一次 Token（需 repo + workflow 权限），以后直接点下方蓝色按钮即可写回 GitHub 并立刻启动云端扫描。</div>
         </div>
@@ -586,7 +759,7 @@
     async function copyCode(code, name) {
       try {
         await navigator.clipboard.writeText(code);
-        showToast(`代码 ${code}（${name}）已复制，可切回汇通启富粘贴`);
+        showToast(`已复制 ${code}（${name}）· 可切回汇通启富粘贴`);
       } catch {
         const ta = document.createElement("textarea");
         ta.value = code;
@@ -594,7 +767,7 @@
         ta.select();
         document.execCommand("copy");
         document.body.removeChild(ta);
-        showToast(`代码 ${code} 已复制，可切回汇通启富粘贴`);
+        showToast(`已复制 ${code} · 可切回汇通启富粘贴`);
       }
     }
 
@@ -687,7 +860,7 @@
       }, null, 2);
       try {
         await navigator.clipboard.writeText(text);
-        showToast("策略参数已复制，可直接发给助手或粘贴到 config.json");
+        showToast("策略参数已复制");
       } catch {
         showToast("复制失败，请手动查看参数");
       }
@@ -799,12 +972,12 @@
       document.getElementById("regime-advice").textContent = m.advice || "";
 
       const idxParts = (m.benchmarks || []).map(x => {
-        if (x.status === "unavailable") return `<span>${esc(x.name)}: --</span>`;
-        const flag = x.above_ma20 ? "站上MA20" : "破MA20";
-        return `<span>${esc(x.name)} <strong>${x.close}</strong> (${flag})</span>`;
+        if (x.status === "unavailable") return `<span class="idx-chip">${esc(x.name)}: --</span>`;
+        const flag = x.above_ma20 ? `<span class="idx-up">▲MA20</span>` : `<span class="idx-dn">▼MA20</span>`;
+        return `<span class="idx-chip">${esc(x.name)} <strong>${x.close}</strong> ${flag}</span>`;
       });
       if (m.market_turnover_yi_cny) {
-        idxParts.push(`<span>两市成交 <strong>${m.market_turnover_yi_cny}亿</strong></span>`);
+        idxParts.push(`<span class="idx-chip">两市成交 <strong>${m.market_turnover_yi_cny}亿</strong></span>`);
       }
       document.getElementById("regime-indices").innerHTML = idxParts.join("");
 
@@ -819,19 +992,19 @@
       const degraded = m.degraded_sources || [];
       const hBtn = document.getElementById("source-health-btn");
       if (degraded.length > 0) {
-        hBtn.textContent = `信源暂缺 (${degraded.length})`;
-        hBtn.className = "health-btn warn";
+        hBtn.textContent = `信源 ${6 - degraded.length}/6`;
+        hBtn.className = "hud-btn warn";
       } else {
-        hBtn.textContent = "6大信源正常";
-        hBtn.className = "health-btn";
+        hBtn.textContent = "信源 6/6";
+        hBtn.className = "hud-btn ok";
       }
       const counts = m.source_counts || {};
       const bodyLines = [];
       Object.entries(counts).forEach(([k, v]) => {
-        bodyLines.push(`<div class="modal-row"><span>${esc(k)}</span><strong>${v} 条</strong></div>`);
+        bodyLines.push(`<div class="modal-row"><span class="mono">${esc(k)}</span><strong class="mono">${v} 条</strong></div>`);
       });
       if (degraded.length > 0) {
-        bodyLines.push(`<div class="modal-warn" style="margin-top:6px;padding-top:6px;border-top:1px solid #e2e8f0;font-weight:600">降级隔离信源：</div>`);
+        bodyLines.push(`<div class="modal-warn" style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(56,189,248,0.2);font-weight:600">降级隔离信源：</div>`);
         degraded.forEach(d => {
           bodyLines.push(`<div class="modal-warn">• ${esc(d.name)}：${esc(d.error)}</div>`);
         });
@@ -845,12 +1018,106 @@
       const cp5 = b.checkpoints?.["T+5"] || {};
       const cp10 = b.checkpoints?.["T+10"] || {};
       document.getElementById("kpi-t5-win").textContent = cp5.win_rate_pct != null ? `${cp5.win_rate_pct}%` : "--";
-      document.getElementById("kpi-t5-samples").textContent = cp5.samples ? `(${cp5.samples}样本)` : "";
+      document.getElementById("kpi-t5-samples").textContent = cp5.samples ? `(${cp5.samples})` : "";
 
       const t10El = document.getElementById("kpi-t10-ret");
       t10El.textContent = cp10.avg_return_pct != null ? fmtPct(cp10.avg_return_pct) : "--";
       t10El.className = `kpi-val ${pctClass(cp10.avg_return_pct)}`;
-      document.getElementById("kpi-t10-samples").textContent = cp10.samples ? `(${cp10.samples}样本)` : "";
+      document.getElementById("kpi-t10-samples").textContent = cp10.samples ? `(${cp10.samples})` : "";
+    }
+
+    function selectScatterStock(code, name) {
+      document.getElementById("search-input").value = code;
+      state.searchQuery = code.toLowerCase();
+      if (state.activeTab !== "radar") switchTab("radar");
+      renderList();
+      showToast(`已定位到 ${name}（${code}）`);
+    }
+
+    function renderScatterPlot(all, threshold) {
+      const svg = document.getElementById("scatter-svg");
+      const W = 560, H = 190;
+      const padL = 36, padR = 16, padT = 16, padB = 26;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const rets = all.map(x => Number(x.quant?.return_5d_pct ?? 0));
+      const minX = Math.min(-6, Math.floor(Math.min(...rets) - 1));
+      const maxX = Math.max(10, Math.ceil(Math.max(...rets) + 1));
+      const xPos = v => padL + ((v - minX) / (maxX - minX || 1)) * plotW;
+      const yPos = s => padT + (1 - Math.max(0, Math.min(100, s)) / 100) * plotH;
+
+      // Sweet-spot low-buy zone (-2% to +3%)
+      const z1 = xPos(Math.max(minX, -2));
+      const z2 = xPos(Math.min(maxX, 3));
+      const thY = yPos(threshold);
+      const zeroX = xPos(0);
+
+      let gridHtml = "";
+      [0, 25, 50, 75, 100].forEach(yVal => {
+        const yy = yPos(yVal);
+        gridHtml += `<line x1="${padL}" y1="${yy}" x2="${W - padR}" y2="${yy}" stroke="rgba(148,163,184,0.12)" stroke-width="1"/>`;
+        gridHtml += `<text x="${padL - 6}" y="${yy + 3}" text-anchor="end" fill="#64748b" font-size="9" font-family="monospace">${yVal}</text>`;
+      });
+
+      const xTicks = [minX, 0, Math.round(maxX / 2), maxX];
+      xTicks.forEach(xv => {
+        const xx = xPos(xv);
+        gridHtml += `<line x1="${xx}" y1="${padT}" x2="${xx}" y2="${H - padB}" stroke="rgba(148,163,184,0.1)" stroke-width="1"/>`;
+        gridHtml += `<text x="${xx}" y="${H - 8}" text-anchor="middle" fill="#64748b" font-size="9" font-family="monospace">${xv > 0 ? "+" : ""}${xv}%</text>`;
+      });
+
+      const dotsHtml = all.map(x => {
+        const sc = x.score_breakdown?.total_score ?? 0;
+        const r5 = Number(x.quant?.return_5d_pct ?? 0);
+        const cx = xPos(r5).toFixed(1);
+        const cy = yPos(sc).toFixed(1);
+        const isPin = !!x.pinned;
+        const color = isPin ? "#fbbf24" : sc >= 70 ? "#10b981" : sc >= 50 ? "#38bdf8" : "#64748b";
+        const r = isPin ? 6 : sc >= 70 ? 5.5 : 4.2;
+        const label = (isPin || sc >= 62)
+          ? `<text x="${Number(cx) + 7}" y="${Number(cy) + 3}" fill="${isPin ? "#fde68a" : "#e2e8f0"}" font-size="9.5" font-weight="600">${esc(x.name)}</text>`
+          : "";
+        return `
+          <g class="scatter-dot" onclick="selectScatterStock('${esc(x.code)}','${esc(x.name)}')">
+            <circle cx="${cx}" cy="${cy}" r="${r + 3}" fill="${color}" opacity="0.18"/>
+            <circle cx="${cx}" cy="${cy}" r="${r}" fill="${color}" stroke="#050a14" stroke-width="1.2">
+              <title>${esc(x.name)}(${esc(x.code)}) | ${sc}分 | 近5日 ${fmtPct(r5)}</title>
+            </circle>
+            ${label}
+          </g>
+        `;
+      }).join("");
+
+      svg.innerHTML = `
+        <rect x="${z1}" y="${padT}" width="${Math.max(0, z2 - z1)}" height="${plotH}" fill="rgba(56,189,248,0.07)"/>
+        ${gridHtml}
+        <line x1="${zeroX}" y1="${padT}" x2="${zeroX}" y2="${H - padB}" stroke="rgba(148,163,184,0.28)" stroke-width="1" stroke-dasharray="3 3"/>
+        <line x1="${padL}" y1="${thY}" x2="${W - padR}" y2="${thY}" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="5 3"/>
+        <text x="${W - padR - 2}" y="${thY - 4}" text-anchor="end" fill="#38bdf8" font-size="9" font-family="monospace">门槛 ${threshold}分</text>
+        ${dotsHtml}
+      `;
+    }
+
+    function renderDonut(tiers, total) {
+      const svg = document.getElementById("donut-svg");
+      const R = 48, C = 2 * Math.PI * R;
+      const colors = { high: "#10b981", mid: "#38bdf8", warm: "#f59e0b", low: "#475569" };
+      let offset = 0;
+      const arcs = tiers.map(t => {
+        if (!t.count || !total) return "";
+        const len = (t.count / total) * C;
+        const seg = `<circle cx="66" cy="66" r="${R}" fill="none" stroke="${colors[t.id]}" stroke-width="13" stroke-dasharray="${len.toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 66 66)" style="cursor:pointer" onclick="toggleTierFilter('${t.id}')"/>`;
+        offset += len;
+        return seg;
+      }).join("");
+
+      svg.innerHTML = `
+        <circle cx="66" cy="66" r="${R}" fill="none" stroke="rgba(30,41,59,0.9)" stroke-width="13"/>
+        ${arcs}
+        <text x="66" y="63" text-anchor="middle" fill="#f8fafc" font-size="22" font-weight="800" font-family="monospace">${total}</text>
+        <text x="66" y="79" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="monospace">EVALUATED</text>
+      `;
     }
 
     function renderVisualizations() {
@@ -863,23 +1130,27 @@
       panel.classList.remove("hidden");
 
       const threshold = state.market?.effective_publish_score ?? state.signals.effective_publish_score ?? 75;
+      renderScatterPlot(all, threshold);
+
       const tiers = [
         { id: "high", label: `≥${threshold}分 达标潜伏`, cls: "tier-high", test: s => s >= threshold },
         { id: "mid", label: `70~${threshold - 1}分 准潜伏`, cls: "tier-mid", test: s => s >= 70 && s < threshold },
         { id: "warm", label: "50~69分 发酵跟踪", cls: "tier-warm", test: s => s >= 50 && s < 70 },
         { id: "low", label: "<50分 观望过滤", cls: "tier-low", test: s => s < 50 }
-      ];
-      const maxTierCount = Math.max(1, ...tiers.map(t => all.filter(x => t.test(x.score_breakdown?.total_score ?? 0)).length));
-      document.getElementById("viz-tier-summary").textContent = `共 ${all.length} 只`;
+      ].map(t => ({ ...t, count: all.filter(x => t.test(x.score_breakdown?.total_score ?? 0)).length }));
+
+      renderDonut(tiers, all.length);
+
+      const maxTierCount = Math.max(1, ...tiers.map(t => t.count));
+      document.getElementById("viz-tier-summary").textContent = `TOTAL ${all.length}`;
       document.getElementById("viz-tier-bars").innerHTML = tiers.map(t => {
-        const cnt = all.filter(x => t.test(x.score_breakdown?.total_score ?? 0)).length;
-        const pct = Math.round((cnt / maxTierCount) * 100);
+        const pct = Math.round((t.count / maxTierCount) * 100);
         const activeCls = state.vizTierFilter === t.id ? "active" : "";
         return `
           <div class="bar-item ${activeCls}" onclick="toggleTierFilter('${t.id}')">
             <span class="bar-name">${esc(t.label)}</span>
-            <div class="bar-track"><div class="bar-fill ${t.cls}" style="width:${cnt ? Math.max(6, pct) : 0}%"></div></div>
-            <span class="bar-num"><strong>${cnt}</strong> 只</span>
+            <div class="bar-track"><div class="bar-fill ${t.cls}" style="width:${t.count ? Math.max(6, pct) : 0}%"></div></div>
+            <span class="bar-num"><strong>${t.count}</strong> 只</span>
           </div>
         `;
       }).join("");
@@ -893,7 +1164,7 @@
       });
       const themeArr = Object.values(themeMap).sort((a, b) => b.count - a.count || (b.sum / b.count) - (a.sum / a.count));
       const maxThemeCount = Math.max(1, ...themeArr.map(x => x.count));
-      document.getElementById("viz-theme-summary").textContent = `${themeArr.length} 个方向`;
+      document.getElementById("viz-theme-summary").textContent = `${themeArr.length} THEMES`;
       document.getElementById("viz-theme-bars").innerHTML = themeArr.map(t => {
         const avg = Math.round(t.sum / t.count);
         const pct = Math.round((t.count / maxThemeCount) * 100);
@@ -902,7 +1173,7 @@
           <div class="bar-item ${activeCls}" onclick="toggleThemeFilter('${esc(t.name)}')">
             <span class="bar-name" title="${esc(t.name)}">${esc(t.name)}</span>
             <div class="bar-track"><div class="bar-fill" style="width:${Math.max(8, pct)}%"></div></div>
-            <span class="bar-num">${t.count}只 · ${avg}分</span>
+            <span class="bar-num">${t.count}只·${avg}分</span>
           </div>
         `;
       }).join("");
@@ -982,6 +1253,27 @@
       const retLabel = useTrackedRet ? "追踪涨跌" : "近5日涨跌";
       const buyRange = refs.low_buy_range ? `${refs.low_buy_range[0]} ~ ${refs.low_buy_range[1]}` : "--";
 
+      // Compute price gauge position
+      const stopV = Number(refs.hard_stop_loss);
+      const tpV = Number(refs.take_profit_ref);
+      const curV = Number(latestPrice);
+      const bMin = Number(refs.low_buy_range?.[0]);
+      const bMax = Number(refs.low_buy_range?.[1]);
+      let cursorPct = 28, zoneL = 18, zoneW = 15;
+      if (stopV > 0 && tpV > stopV && curV > 0) {
+        const span = tpV - stopV;
+        cursorPct = Math.max(2, Math.min(98, ((curV - stopV) / span) * 100));
+        if (bMin > 0 && bMax > bMin) {
+          zoneL = Math.max(0, Math.min(95, ((bMin - stopV) / span) * 100));
+          zoneW = Math.max(4, Math.min(100 - zoneL, ((bMax - bMin) / span) * 100));
+        }
+      }
+
+      const pAuthPct = Math.min(100, Math.round(((sb.policy_authority ?? 0) / 40) * 100));
+      const iCatPct = Math.min(100, Math.round(((sb.industry_catalyst ?? 0) / 30) * 100));
+      const vMedPct = Math.min(100, Math.round(((sb.vertical_media ?? 0) / 20) * 100));
+      const pPosPct = Math.min(100, Math.round(((sb.price_position ?? 0) / 10) * 100));
+
       const alertsHtml = alerts.length
         ? `<div class="alerts-wrap">
             ${alerts.map(a => `
@@ -1015,12 +1307,12 @@
               </div>
               <div class="theme-meta">
                 ${esc(item.theme_name || "")} · ${esc(item.matched_board || "")}
-                ${mode === "tracking" ? ` · <strong style="color:#334155">T+${item.trading_days_elapsed ?? 0}/${state.tracking.track_trading_days || 15}</strong>` : ""}
+                ${mode === "tracking" ? ` · <strong style="color:#f8fafc">T+${item.trading_days_elapsed ?? 0}/${state.tracking.track_trading_days || 15}</strong>` : ""}
               </div>
             </div>
             <div class="score-col">
               <span class="signal-pill ${signalClassMap[item.signal] || ""}">${esc(item.signal || "--")}</span>
-              <div class="score-num">${sb.total_score ?? "--"} 分</div>
+              <div class="score-num">${sb.total_score ?? "--"} PTS</div>
             </div>
           </div>
 
@@ -1028,18 +1320,32 @@
           ${manualNoteHtml}
           ${alertsHtml}
 
+          <div class="factor-strip">
+            <div class="f-cell"><div class="f-top"><span>官媒</span><span>${sb.policy_authority ?? 0}/40</span></div><div class="f-bar"><div class="f-fill" style="width:${pAuthPct}%"></div></div></div>
+            <div class="f-cell"><div class="f-top"><span>产业</span><span>${sb.industry_catalyst ?? 0}/30</span></div><div class="f-bar"><div class="f-fill" style="width:${iCatPct}%"></div></div></div>
+            <div class="f-cell"><div class="f-top"><span>共识</span><span>${sb.vertical_media ?? 0}/20</span></div><div class="f-bar"><div class="f-fill" style="width:${vMedPct}%"></div></div></div>
+            <div class="f-cell"><div class="f-top"><span>量价</span><span>${sb.price_position ?? 0}/10</span></div><div class="f-bar"><div class="f-fill" style="width:${pPosPct}%"></div></div></div>
+          </div>
+
           <div class="metrics-grid">
             <div><div class="m-label">锁定日期</div><div class="m-val">${esc((item.lock_date || item.locked_at || "--").slice(5, 10))}</div></div>
             <div><div class="m-label">基准价</div><div class="m-val">${entryPrice}</div></div>
-            <div><div class="m-label">最新价</div><div class="m-val" style="color:#0f172a">${latestPrice}</div></div>
+            <div><div class="m-label">最新价</div><div class="m-val" style="color:#f8fafc">${latestPrice}</div></div>
             <div><div class="m-label">${retLabel}</div><div class="m-val ${pctClass(cumRet)}">${fmtPct(cumRet)}</div></div>
           </div>
 
           <div class="order-box">
-            <div class="order-title">山西证券（汇通启富）条件单参考位</div>
+            <div class="order-title">
+              <span>山西证券 · 汇通启富条件单标尺</span>
+              <span class="mono" style="font-size:10px;color:#94a3b8">MA20偏离 ${fmtPct(q.ma20_diff_pct)}</span>
+            </div>
+            <div class="gauge-track">
+              <div class="gauge-zone" style="left:${zoneL.toFixed(1)}%;width:${zoneW.toFixed(1)}%"></div>
+              <div class="gauge-cursor" style="left:${cursorPct.toFixed(1)}%" title="当前价 ${latestPrice}"></div>
+            </div>
             <div class="order-grid">
-              <div class="order-cell"><div class="order-k">低吸区间</div><div class="order-v">${buyRange}</div></div>
               <div class="order-cell stop"><div class="order-k stop">硬止损 (-4.5%)</div><div class="order-v stop">${refs.hard_stop_loss ?? "--"}</div></div>
+              <div class="order-cell"><div class="order-k">低吸区间</div><div class="order-v">${buyRange}</div></div>
               <div class="order-cell tp"><div class="order-k tp">止盈提示 (+12%)</div><div class="order-v tp">${refs.take_profit_ref ?? "--"}</div></div>
             </div>
           </div>
@@ -1057,9 +1363,9 @@
                 <span class="sp">量价 ${sb.price_position ?? 0}/10</span>
                 <span class="sp ${sb.crowding_penalty < 0 ? "pen" : ""}">拥挤扣分 ${sb.crowding_penalty ?? 0}</span>
               </div>
-              <div><strong style="color:#1e293b">1. 权威定调：</strong>${esc(ev.authority || "暂无")}</div>
-              <div><strong style="color:#1e293b">2. 产业验证：</strong>${esc(ev.industry || "暂无")}</div>
-              <div><strong style="color:#1e293b">3. 传播拥挤：</strong>${esc(ev.sentiment || "暂无")}</div>
+              <div><strong style="color:#f8fafc">1. 权威定调：</strong>${esc(ev.authority || "暂无")}</div>
+              <div><strong style="color:#f8fafc">2. 产业验证：</strong>${esc(ev.industry || "暂无")}</div>
+              <div><strong style="color:#f8fafc">3. 传播拥挤：</strong>${esc(ev.sentiment || "暂无")}</div>
               <div class="inval-box"><strong>逻辑证伪/撤退条件：</strong>${esc(item.invalidation_condition || "跌破硬止损参考位无条件离场")}</div>
               <div class="risk-line"><strong>最大单一风险：</strong>${esc(item.risk_warning || "市场系统性回撤风险")}</div>
               ${linksHtml}
@@ -1108,15 +1414,9 @@
         }
 
         list.sort((a, b) => {
-          if (state.sortBy === "ret5_asc") {
-            return (a.quant?.return_5d_pct ?? 999) - (b.quant?.return_5d_pct ?? 999);
-          }
-          if (state.sortBy === "ret5_desc") {
-            return (b.quant?.return_5d_pct ?? -999) - (a.quant?.return_5d_pct ?? -999);
-          }
-          if (state.sortBy === "ma20") {
-            return Math.abs(a.quant?.ma20_diff_pct ?? 999) - Math.abs(b.quant?.ma20_diff_pct ?? 999);
-          }
+          if (state.sortBy === "ret5_asc") return (a.quant?.return_5d_pct ?? 999) - (b.quant?.return_5d_pct ?? 999);
+          if (state.sortBy === "ret5_desc") return (b.quant?.return_5d_pct ?? -999) - (a.quant?.return_5d_pct ?? -999);
+          if (state.sortBy === "ma20") return Math.abs(a.quant?.ma20_diff_pct ?? 999) - Math.abs(b.quant?.ma20_diff_pct ?? 999);
           const pinDiff = (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0);
           if (pinDiff !== 0) return pinDiff;
           return (b.score_breakdown?.total_score ?? 0) - (a.score_breakdown?.total_score ?? 0);

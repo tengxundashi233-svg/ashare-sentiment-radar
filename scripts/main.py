@@ -3,7 +3,7 @@ import logging
 import os
 import sys
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Tuple
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 ROOT_DIR = SCRIPT_DIR.parent
@@ -19,10 +19,14 @@ from data_sources import (
 )
 from funnel_engine import (
     LLMClient,
+    _compute_stock_quant_metrics,
+    _fetch_security_name,
+    detect_board,
     extract_macro_themes,
     full_market_quant_screen,
     score_candidates_with_llm,
 )
+from data_sources import normalize_stock_code
 from lifecycle_tracker import update_lifecycle_and_backtest
 from market_regime import evaluate_market_regime
 from notify import send_webhook_notification
@@ -197,6 +201,141 @@ def apply_env_overrides(config: Dict[str, Any]) -> None:
         config.setdefault("profile", {})["pinned_watchlist"] = merged
 
 
+def evaluate_holdings_sell_signals(
+    config: Dict[str, Any],
+    sources_bundle: Dict[str, Any],
+) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
+    """根据用户持仓代码与成本价，结合最新行情、负面公告、人气榜与热搜，输出明确卖点/持有状态。"""
+    holdings_cfg = config.get("profile", {}).get("holdings", []) or []
+    lc_cfg = config.get("lifecycle_tracking", {})
+    triggers = lc_cfg.get("exit_triggers", {})
+    stop_loss_pct = float(triggers.get("stop_loss_pct", -4.5))
+    take_profit_pct = float(triggers.get("take_profit_pct", 12.0))
+    pop_top_n = int(triggers.get("popularity_rank_top_n", 10))
+    neg_keywords = triggers.get("negative_keywords", [])
+
+    popularity_map = sources_bundle.get("popularity_map", {})
+    social_keywords = sources_bundle.get("social_keywords", [])
+    announcements = sources_bundle.get("sources", {}).get("announcements", [])
+
+    evaluated: List[Dict[str, Any]] = []
+    holding_alerts_for_push: List[Dict[str, Any]] = []
+
+    for h in holdings_cfg:
+        code = normalize_stock_code(h.get("code"))
+        cost = float(h.get("cost_price") or 0)
+        shares = int(h.get("shares") or 0)
+        if not code or cost <= 0:
+            continue
+
+        name = str(h.get("name") or "").strip() or _fetch_security_name(code)
+        metrics = _compute_stock_quant_metrics(code)
+        latest_price = float(metrics["latest_close"]) if metrics else cost
+        pnl_pct = round((latest_price / cost - 1.0) * 100.0, 2)
+        pnl_amount = round((latest_price - cost) * shares, 2) if shares > 0 else None
+
+        hard_stop_price = round(cost * (1.0 + stop_loss_pct / 100.0), 2)
+        take_profit_price = round(cost * (1.0 + take_profit_pct / 100.0), 2)
+        trailing_stop_price = round(latest_price * 0.97, 2) if pnl_pct >= 6.0 else None
+
+        alerts: List[Dict[str, str]] = []
+        if pnl_pct <= stop_loss_pct:
+            alerts.append({
+                "type": "stop_loss",
+                "level": "danger",
+                "message": f"跌破成本 {pnl_pct:.2f}%，已触及 {stop_loss_pct}% 硬止损线（{hard_stop_price}），建议无条件止损离场",
+            })
+        elif pnl_pct >= take_profit_pct:
+            alerts.append({
+                "type": "take_profit",
+                "level": "warning",
+                "message": f"盈利 +{pnl_pct:.2f}%，已达 +{take_profit_pct}% 止盈目标（{take_profit_price}），建议分批兑现或挂回落卖出",
+            })
+        elif pnl_pct >= 6.0:
+            alerts.append({
+                "type": "trailing_protect",
+                "level": "info",
+                "message": f"浮盈 +{pnl_pct:.2f}%，建议把止损上移至保本/移动止盈位 {trailing_stop_price}（回落3%自动卖）",
+            })
+
+        pop_info = popularity_map.get(code, {})
+        em_rank = pop_info.get("em_rank")
+        xq_rank = pop_info.get("xq_rank")
+        if (em_rank and em_rank <= pop_top_n) or (xq_rank and xq_rank <= pop_top_n):
+            alerts.append({
+                "type": "popularity_hot",
+                "level": "warning",
+                "message": f"冲入人气榜前{pop_top_n}（东财:{em_rank or '-'} / 雪球:{xq_rank or '-'}），警惕情绪高潮兑现",
+            })
+
+        s_hits = [kw for kw in social_keywords if len(name) >= 2 and name in kw][:2]
+        if s_hits:
+            alerts.append({
+                "type": "social_hot",
+                "level": "warning",
+                "message": f"登上社交热搜（{'/'.join(s_hits)}），建议启用回落卖出条件单",
+            })
+
+        for item in announcements:
+            if item.get("code") == code and any(kw in item.get("title", "") for kw in neg_keywords):
+                alerts.append({
+                    "type": "negative_notice",
+                    "level": "danger",
+                    "message": f"突发负面公告：{item.get('title', '')[:70]}",
+                })
+                break
+
+        if any(a["level"] == "danger" for a in alerts):
+            action_signal = "建议立即止损/撤退"
+            action_level = "danger"
+        elif any(a["level"] == "warning" for a in alerts):
+            action_signal = "建议止盈/减仓兑现"
+            action_level = "warning"
+        elif pnl_pct >= 6.0:
+            action_signal = "盈利持有 · 上移止盈"
+            action_level = "profit"
+        else:
+            action_signal = "正常持有 · 挂好止损"
+            action_level = "hold"
+
+        for a in alerts:
+            if a["level"] in ("danger", "warning"):
+                holding_alerts_for_push.append({
+                    "code": code,
+                    "name": f"[持仓]{name}",
+                    "cum_return_pct": pnl_pct,
+                    "latest_price": latest_price,
+                    "alert": a,
+                })
+
+        evaluated.append({
+            "code": code,
+            "name": name,
+            "board": detect_board(code),
+            "cost_price": round(cost, 2),
+            "shares": shares,
+            "latest_price": round(latest_price, 2),
+            "pnl_pct": pnl_pct,
+            "pnl_amount": pnl_amount,
+            "hard_stop_price": hard_stop_price,
+            "take_profit_price": take_profit_price,
+            "trailing_stop_price": trailing_stop_price,
+            "action_signal": action_signal,
+            "action_level": action_level,
+            "alerts": alerts,
+            "quant": metrics or {},
+            "note": str(h.get("note", "")),
+        })
+
+    payload = {
+        "updated_at": now_bjt().strftime("%Y-%m-%d %H:%M:%S"),
+        "count": len(evaluated),
+        "alert_count": sum(1 for x in evaluated if x["action_level"] in ("danger", "warning")),
+        "items": evaluated,
+    }
+    return payload, holding_alerts_for_push
+
+
 def main() -> None:
     config = load_json(ROOT_DIR / "config.json", {})
     if not config:
@@ -308,17 +447,22 @@ def main() -> None:
         "items": active_tracking,
     }
 
+    holdings_payload, holding_push_alerts = evaluate_holdings_sell_signals(
+        config=config, sources_bundle=sources_bundle
+    )
+
     save_json(DATA_DIR / "market_status.json", market_status_payload)
     save_json(DATA_DIR / "signals.json", signals_payload)
     save_json(DATA_DIR / "tracking.json", tracking_payload)
     save_json(DATA_DIR / "backtest.json", backtest_summary)
+    save_json(DATA_DIR / "holdings.json", holdings_payload)
 
     logger.info("Step 5: 检查并执行 Webhook 主动推送...")
     send_webhook_notification(
         config=config,
         market_status=market_status_payload,
         new_picks=newly_added_picks,
-        new_alerts=new_alerts,
+        new_alerts=holding_push_alerts + new_alerts,
     )
     logger.info(
         "全部流程完成：新入池 %d 只，活跃追踪 %d 只，本次新预警 %d 条。",

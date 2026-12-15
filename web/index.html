@@ -217,11 +217,24 @@
 
     /* Tabs */
     .tabs {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
       background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border);
       padding: 4px; border-radius: 12px; margin-bottom: 10px;
     }
-    .tab-btn { padding: 8px 4px; border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--text-dim); transition: all 0.15s; }
+    .tab-btn { padding: 8px 3px; border-radius: 8px; font-size: 11.5px; font-weight: 600; color: var(--text-dim); transition: all 0.15s; white-space: nowrap; }
+    .holding-add-box {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; margin-bottom: 12px;
+    }
+    .holding-form-row { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 6px; margin-top: 8px; }
+    @media (max-width: 480px) { .holding-form-row { grid-template-columns: 1fr 1fr; } }
+    .sig-hold { background: linear-gradient(135deg, #0284c7, #38bdf8); }
+    .sig-profit { background: linear-gradient(135deg, #059669, #10b981); }
+    .sig-warn { background: linear-gradient(135deg, #d97706, #f59e0b); }
+    .del-hold-btn {
+      font-size: 11px; color: #94a3b8; padding: 2px 7px; border-radius: 6px;
+      border: 1px solid rgba(148,163,184,0.25); background: rgba(30,41,59,0.6);
+    }
     .tab-btn.active {
       background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(99, 102, 241, 0.22));
       color: #f8fafc; border: 1px solid rgba(56, 189, 248, 0.4);
@@ -641,9 +654,26 @@
 
     <nav class="tabs">
       <button onclick="switchTab('radar')" id="tab-radar" class="tab-btn active">AI舆情雷达</button>
+      <button onclick="switchTab('holdings')" id="tab-holdings" class="tab-btn">💼 持仓卖点</button>
       <button onclick="switchTab('tracking')" id="tab-tracking" class="tab-btn">15日追踪</button>
       <button onclick="switchTab('curated')" id="tab-curated" class="tab-btn">人工精选</button>
     </nav>
+
+    <div id="holdings-panel" class="holding-add-box hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong style="font-size:13px;color:#f8fafc">💼 添加我的持仓（实时算止损 / 止盈卖点）</strong>
+        <span class="mono" style="font-size:10px;color:#38bdf8">本地即时生效</span>
+      </div>
+      <div class="holding-form-row">
+        <input id="hold-code" type="text" class="num-input" placeholder="6位代码 如 600150" maxlength="10" />
+        <input id="hold-cost" type="number" step="0.01" class="num-input" placeholder="买入成本价" />
+        <input id="hold-shares" type="number" step="100" class="num-input" placeholder="股数(可选)" />
+        <button onclick="addLocalHolding()" class="btn-sm">+ 添加监控</button>
+      </div>
+      <div class="form-hint" style="margin-top:6px">
+        添加后自动按你的成本价计算 <strong>-4.5% 硬止损</strong>、<strong>+6% 移动保本</strong>、<strong>+12% 止盈位</strong>；也可把持仓发给助手写入云端每日自动盯盘。
+      </div>
+    </div>
 
     <div id="radar-controls">
       <div class="toolbar">
@@ -779,6 +809,8 @@
       tracking: {},
       backtest: {},
       curated: {},
+      holdings: {},
+      localHoldings: [],
       editPinned: ["113710"]
     };
 
@@ -1477,10 +1509,197 @@
       `;
     }
 
+    function loadLocalHoldings() {
+      try {
+        const raw = localStorage.getItem("ashare_local_holdings");
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLocalHoldings(arr) {
+      state.localHoldings = arr;
+      try { localStorage.setItem("ashare_local_holdings", JSON.stringify(arr)); } catch (_) {}
+    }
+
+    function addLocalHolding() {
+      const codeRaw = (document.getElementById("hold-code").value || "").replace(/\D/g, "");
+      const code = codeRaw.length >= 6 ? codeRaw.slice(-6) : "";
+      const cost = Number(document.getElementById("hold-cost").value);
+      const shares = Math.max(0, parseInt(document.getElementById("hold-shares").value || "0", 10) || 0);
+      if (!code || !(cost > 0)) {
+        showToast("请输入有效的 6 位代码和大于 0 的买入成本价");
+        return;
+      }
+      const next = state.localHoldings.filter(x => x.code !== code);
+      next.unshift({ code, cost_price: Number(cost.toFixed(2)), shares });
+      saveLocalHoldings(next);
+      document.getElementById("hold-code").value = "";
+      document.getElementById("hold-cost").value = "";
+      document.getElementById("hold-shares").value = "";
+      showToast(`已添加持仓 ${code}（成本 ${cost.toFixed(2)}），已生成卖点标尺`);
+      renderList();
+    }
+
+    function removeLocalHolding(code) {
+      saveLocalHoldings(state.localHoldings.filter(x => x.code !== code));
+      showToast(`已移除本地持仓 ${code}`);
+      renderList();
+    }
+
+    function getMergedHoldings() {
+      const cloudItems = (state.holdings?.items || []).map(x => ({ ...x, _source: "cloud" }));
+      const cloudCodes = new Set(cloudItems.map(x => x.code));
+      const evalMap = {};
+      (state.signals?.all_evaluated || []).forEach(x => { evalMap[x.code] = x; });
+      (state.tracking?.items || []).forEach(x => { evalMap[x.code] = x; });
+
+      const localEvaluated = state.localHoldings
+        .filter(h => !cloudCodes.has(h.code))
+        .map(h => {
+          const ref = evalMap[h.code] || {};
+          const q = ref.quant || {};
+          const latest = Number(ref.latest_price ?? q.latest_close ?? h.cost_price);
+          const cost = Number(h.cost_price);
+          const pnlPct = Number((((latest / cost) - 1) * 100).toFixed(2));
+          const pnlAmt = h.shares > 0 ? Number(((latest - cost) * h.shares).toFixed(2)) : null;
+          const hardStop = Number((cost * 0.955).toFixed(2));
+          const takeProfit = Number((cost * 1.12).toFixed(2));
+          const trailingStop = pnlPct >= 6 ? Number((latest * 0.97).toFixed(2)) : null;
+
+          const alerts = [];
+          if (pnlPct <= -4.5) {
+            alerts.push({ level: "danger", message: `跌破成本 ${pnlPct.toFixed(2)}%，已触及 -4.5% 硬止损位（${hardStop}），建议无条件离场` });
+          } else if (pnlPct >= 12) {
+            alerts.push({ level: "warning", message: `盈利 +${pnlPct.toFixed(2)}%，已达 +12% 止盈目标（${takeProfit}），建议分批止盈或挂回落卖出` });
+          } else if (pnlPct >= 6) {
+            alerts.push({ level: "info", message: `浮盈 +${pnlPct.toFixed(2)}%，建议把止损上移至保本/移动止盈位 ${trailingStop}（回落3%自动卖）` });
+          }
+          if (ref.signal === "过热预警") {
+            alerts.push({ level: "warning", message: `今日触发「过热预警」（人气拥挤/爆炒），建议启用回落卖出条件单锁定利润` });
+          }
+
+          let actionSignal = "正常持有 · 挂好止损";
+          let actionLevel = "hold";
+          if (alerts.some(a => a.level === "danger")) { actionSignal = "建议立即止损/撤退"; actionLevel = "danger"; }
+          else if (alerts.some(a => a.level === "warning")) { actionSignal = "建议止盈/减仓兑现"; actionLevel = "warning"; }
+          else if (pnlPct >= 6) { actionSignal = "盈利持有 · 上移止盈"; actionLevel = "profit"; }
+
+          return {
+            code: h.code,
+            name: ref.name || `持仓 ${h.code}`,
+            cost_price: cost,
+            shares: h.shares || 0,
+            latest_price: latest,
+            pnl_pct: pnlPct,
+            pnl_amount: pnlAmt,
+            hard_stop_price: hardStop,
+            take_profit_price: takeProfit,
+            trailing_stop_price: trailingStop,
+            action_signal: actionSignal,
+            action_level: actionLevel,
+            alerts,
+            quant: q,
+            _source: "local"
+          };
+        });
+
+      return [...cloudItems, ...localEvaluated];
+    }
+
+    function renderHoldingCard(h) {
+      const borderCls = h.action_level === "danger" ? "card border-danger" : h.action_level === "warning" ? "card border-warn" : "card";
+      const sigCls = h.action_level === "danger" ? "sig-hot" : h.action_level === "warning" ? "sig-warn" : h.action_level === "profit" ? "sig-profit" : "sig-hold";
+      const stopV = Number(h.hard_stop_price);
+      const tpV = Number(h.take_profit_price);
+      const curV = Number(h.latest_price);
+      const span = tpV - stopV || 1;
+      const curPct = Math.max(2, Math.min(98, ((curV - stopV) / span) * 100));
+      const costPct = Math.max(2, Math.min(98, ((Number(h.cost_price) - stopV) / span) * 100));
+
+      const alertsHtml = (h.alerts || []).length
+        ? `<div class="alerts-wrap">
+            ${h.alerts.map(a => `
+              <div class="alert-box ${a.level === "danger" ? "alert-danger" : "alert-warn"}">
+                <strong>${a.level === "danger" ? "🔴 卖点预警" : a.level === "warning" ? "🟠 止盈/兑现" : "🟢 保护盈利"}：</strong>${esc(a.message)}
+              </div>`).join("")}
+          </div>`
+        : "";
+
+      const delBtn = h._source === "local"
+        ? `<button onclick="removeLocalHolding('${esc(h.code)}')" class="del-hold-btn">移除</button>`
+        : `<span class="pin-badge">云端同步</span>`;
+
+      return `
+        <article class="${borderCls}">
+          <div class="card-head">
+            <div>
+              <div class="name-row">
+                <h2 class="stock-name">${esc(h.name)}</h2>
+                <button onclick="copyCode('${esc(h.code)}','${esc(h.name)}')" class="code-btn">${esc(h.code)} 📋</button>
+                ${delBtn}
+              </div>
+              <div class="theme-meta">
+                买入成本 <strong class="mono" style="color:#f8fafc">${h.cost_price}</strong>
+                ${h.shares > 0 ? ` · 持仓 <strong class="mono" style="color:#f8fafc">${h.shares}</strong> 股` : ""}
+                ${h.pnl_amount != null ? ` · 浮盈 <strong class="mono ${pctClass(h.pnl_amount)}">${h.pnl_amount >= 0 ? "+" : ""}${h.pnl_amount}元</strong>` : ""}
+              </div>
+            </div>
+            <div class="score-col">
+              <span class="signal-pill ${sigCls}">${esc(h.action_signal)}</span>
+              <div class="score-num ${pctClass(h.pnl_pct)}">${fmtPct(h.pnl_pct)}</div>
+            </div>
+          </div>
+
+          ${alertsHtml}
+          ${renderSparklineHtml(h.quant || {}, h.code)}
+
+          <div class="metrics-grid">
+            <div><div class="m-label">成本价</div><div class="m-val">${h.cost_price}</div></div>
+            <div><div class="m-label">参考现价</div><div class="m-val" style="color:#f8fafc">${h.latest_price}</div></div>
+            <div><div class="m-label">成本盈亏</div><div class="m-val ${pctClass(h.pnl_pct)}">${fmtPct(h.pnl_pct)}</div></div>
+            <div><div class="m-label">移动止盈</div><div class="m-val" style="color:#fbbf24">${h.trailing_stop_price ?? "未触发"}</div></div>
+          </div>
+
+          <div class="order-box">
+            <div class="order-title">
+              <span>山西证券 · 汇通启富卖出条件单标尺</span>
+              <span class="mono" style="font-size:10px;color:#94a3b8">白点=现价 · 蓝框=成本线</span>
+            </div>
+            <div class="gauge-track">
+              <div class="gauge-zone" style="left:${Math.max(0, costPct - 2).toFixed(1)}%;width:4%"></div>
+              <div class="gauge-cursor" style="left:${curPct.toFixed(1)}%"></div>
+            </div>
+            <div class="order-grid">
+              <div class="order-cell stop"><div class="order-k stop">硬止损 (-4.5%)</div><div class="order-v stop">${h.hard_stop_price}</div></div>
+              <div class="order-cell"><div class="order-k">保本/回落止盈</div><div class="order-v">${h.trailing_stop_price ?? h.cost_price}</div></div>
+              <div class="order-cell tp"><div class="order-k tp">波段止盈 (+12%)</div><div class="order-v tp">${h.take_profit_price}</div></div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
     function renderList() {
       const container = document.getElementById("cards-container");
       const controls = document.getElementById("radar-controls");
+      const holdPanel = document.getElementById("holdings-panel");
       controls.classList.toggle("hidden", state.activeTab !== "radar");
+      holdPanel.classList.toggle("hidden", state.activeTab !== "holdings");
+
+      if (state.activeTab === "holdings") {
+        const moreBtn = document.getElementById("load-more-btn");
+        moreBtn.classList.add("hidden");
+        const hList = getMergedHoldings();
+        if (!hList.length) {
+          container.innerHTML = `<div class="empty-card">还没有添加持仓股。在上方输入 6 位代码和买入成本价即可立刻监控硬止损(-4.5%)与止盈(+12%)卖点！</div>`;
+          return;
+        }
+        container.innerHTML = hList.map(renderHoldingCard).join("");
+        return;
+      }
 
       let list = [];
       const mode = state.activeTab;
@@ -1564,7 +1783,7 @@
 
     function switchTab(tab) {
       state.activeTab = tab;
-      ["radar", "tracking", "curated"].forEach(t => {
+      ["radar", "holdings", "tracking", "curated"].forEach(t => {
         document.getElementById(`tab-${t}`).className = t === tab ? "tab-btn active" : "tab-btn";
       });
       renderList();
@@ -1579,18 +1798,21 @@
     }
 
     async function bootstrap() {
-      const [market, signals, tracking, backtest, curated] = await Promise.all([
+      state.localHoldings = loadLocalHoldings();
+      const [market, signals, tracking, backtest, curated, holdings] = await Promise.all([
         fetchDataFile("market_status.json"),
         fetchDataFile("signals.json"),
         fetchDataFile("tracking.json"),
         fetchDataFile("backtest.json"),
-        fetchDataFile("curated.json")
+        fetchDataFile("curated.json"),
+        fetchDataFile("holdings.json")
       ]);
       state.market = market;
       state.signals = signals;
       state.tracking = tracking;
       state.backtest = backtest;
       state.curated = curated;
+      state.holdings = holdings;
 
       renderHeaderAndKPIs();
       renderVisualizations();

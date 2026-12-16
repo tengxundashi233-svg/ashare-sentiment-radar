@@ -18,7 +18,7 @@
   "market_turnover_yi_cny": null,
   "min_turnover_yi_cny": 8000.0,
   "advice": "指数数据暂不可用，自动上调发布门槛。",
-  "updated_at": "2026-12-16 16:43:53",
+  "updated_at": "2026-12-16 21:45:20",
   "is_trading_day": true,
   "holiday_brief": "",
   "degraded_sources": [
@@ -35,7 +35,7 @@
     {
       "id": "stock_popularity",
       "name": "雪球/东财人气热股榜",
-      "error": "stock_popularity 超时 (15s)"
+      "error": "东财与雪球人气榜均抓取失败"
     }
   ],
   "source_counts": {

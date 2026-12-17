@@ -18,7 +18,7 @@
   "market_turnover_yi_cny": null,
   "min_turnover_yi_cny": 8000.0,
   "advice": "指数数据暂不可用，自动上调发布门槛。",
-  "updated_at": "2026-12-17 16:39:30",
+  "updated_at": "2026-12-17 21:49:32",
   "is_trading_day": true,
   "holiday_brief": "",
   "degraded_sources": [
@@ -30,7 +30,7 @@
     {
       "id": "vertical_kols",
       "name": "头部财经自媒体与公众号",
-      "error": "vertical_kols 超时 (15s)"
+      "error": "垂直财经自媒体/RSS 全部失败: AkShare 均未找到或返回空数据: ['stock_info_cjzc_em', 'stock_info_global_em']"
     },
     {
       "id": "stock_popularity",

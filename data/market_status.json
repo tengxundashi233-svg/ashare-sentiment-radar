@@ -1,58 +1,50 @@
 {
   "light": "yellow",
-  "label": "行情暂缺 · 审慎门槛",
+  "label": "大盘分化 · 精选标的",
   "effective_publish_score": 80,
   "benchmarks": [
     {
       "code": "000300",
       "name": "沪深300",
-      "status": "unavailable"
+      "date": "2026-12-21",
+      "close": 3987.46,
+      "ma20": 4006.5,
+      "diff_pct": -0.48,
+      "above_ma20": false
     },
     {
       "code": "000852",
       "name": "中证1000",
-      "status": "unavailable"
+      "date": "2026-12-21",
+      "close": 6259.0,
+      "ma20": 6086.64,
+      "diff_pct": 2.83,
+      "above_ma20": true
     }
   ],
-  "market_turnover_billion_cny": null,
-  "market_turnover_yi_cny": null,
+  "market_turnover_billion_cny": 1368.07,
+  "market_turnover_yi_cny": 13680.7,
   "min_turnover_yi_cny": 8000.0,
-  "advice": "指数数据暂不可用，自动上调发布门槛。",
-  "updated_at": "2026-12-18 21:44:39",
+  "advice": "大小盘指数分化，门槛已适度上调，严守5%以内止损。",
+  "updated_at": "2026-12-21 20:14:21",
   "is_trading_day": true,
   "holiday_brief": "",
-  "degraded_sources": [
-    {
-      "id": "announcements",
-      "name": "上市公司公告与互动易",
-      "error": "announcements 超时 (15s)"
-    },
-    {
-      "id": "vertical_kols",
-      "name": "头部财经自媒体与公众号",
-      "error": "垂直财经自媒体/RSS 全部失败: AkShare 均未找到或返回空数据: ['stock_info_cjzc_em', 'stock_info_global_em']"
-    },
-    {
-      "id": "stock_popularity",
-      "name": "雪球/东财人气热股榜",
-      "error": "stock_popularity 超时 (15s)"
-    }
-  ],
+  "degraded_sources": [],
   "source_counts": {
-    "official_newspapers": 17,
+    "official_newspapers": 18,
     "finance_wires": 20,
-    "announcements": 0,
-    "vertical_kols": 0,
-    "stock_popularity": 0,
+    "announcements": 60,
+    "vertical_kols": 25,
+    "stock_popularity": 30,
     "social_hotsearch": 40
   },
   "watchlist_share_url": "https://docs.qq.com/sheet/替换为你的共享自选表链接",
   "market_funnel_stats": {
-    "total_market_stocks": 0,
-    "liquid_active_stocks": 0,
-    "quant_kline_checked": 0,
-    "top_promising_selected": 0,
-    "total_market_turnover_yi": null
+    "total_market_stocks": 5582,
+    "liquid_active_stocks": 3160,
+    "quant_kline_checked": 320,
+    "top_promising_selected": 200,
+    "total_market_turnover_yi": 13680.7
   },
   "strategy_config": {
     "stage2_total_candidates_cap": 200,

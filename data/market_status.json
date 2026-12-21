@@ -1,50 +1,53 @@
 {
   "light": "yellow",
-  "label": "大盘分化 · 精选标的",
+  "label": "行情暂缺 · 审慎门槛",
   "effective_publish_score": 80,
   "benchmarks": [
     {
       "code": "000300",
       "name": "沪深300",
-      "date": "2026-12-21",
-      "close": 3987.46,
-      "ma20": 4006.5,
-      "diff_pct": -0.48,
-      "above_ma20": false
+      "status": "unavailable"
     },
     {
       "code": "000852",
       "name": "中证1000",
-      "date": "2026-12-21",
-      "close": 6259.0,
-      "ma20": 6086.64,
-      "diff_pct": 2.83,
-      "above_ma20": true
+      "status": "unavailable"
     }
   ],
-  "market_turnover_billion_cny": 1368.07,
-  "market_turnover_yi_cny": 13680.7,
+  "market_turnover_billion_cny": null,
+  "market_turnover_yi_cny": null,
   "min_turnover_yi_cny": 8000.0,
-  "advice": "大小盘指数分化，门槛已适度上调，严守5%以内止损。",
-  "updated_at": "2026-12-21 20:14:21",
+  "advice": "指数数据暂不可用，自动上调发布门槛。",
+  "updated_at": "2026-12-21 21:52:01",
   "is_trading_day": true,
   "holiday_brief": "",
-  "degraded_sources": [],
+  "degraded_sources": [
+    {
+      "id": "vertical_kols",
+      "name": "头部财经自媒体与公众号",
+      "error": "vertical_kols 超时 (15s)"
+    },
+    {
+      "id": "stock_popularity",
+      "name": "雪球/东财人气热股榜",
+      "error": "东财与雪球人气榜均抓取失败"
+    }
+  ],
   "source_counts": {
     "official_newspapers": 18,
     "finance_wires": 20,
     "announcements": 60,
-    "vertical_kols": 25,
-    "stock_popularity": 30,
+    "vertical_kols": 0,
+    "stock_popularity": 0,
     "social_hotsearch": 40
   },
   "watchlist_share_url": "https://docs.qq.com/sheet/替换为你的共享自选表链接",
   "market_funnel_stats": {
-    "total_market_stocks": 5582,
-    "liquid_active_stocks": 3160,
-    "quant_kline_checked": 320,
-    "top_promising_selected": 200,
-    "total_market_turnover_yi": 13680.7
+    "total_market_stocks": 0,
+    "liquid_active_stocks": 0,
+    "quant_kline_checked": 0,
+    "top_promising_selected": 0,
+    "total_market_turnover_yi": null
   },
   "strategy_config": {
     "stage2_total_candidates_cap": 200,

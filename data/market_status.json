@@ -18,27 +18,27 @@
   "market_turnover_yi_cny": null,
   "min_turnover_yi_cny": 8000.0,
   "advice": "指数数据暂不可用，自动上调发布门槛。",
-  "updated_at": "2026-12-21 21:52:01",
+  "updated_at": "2026-12-22 14:52:52",
   "is_trading_day": true,
   "holiday_brief": "",
   "degraded_sources": [
     {
-      "id": "vertical_kols",
-      "name": "头部财经自媒体与公众号",
-      "error": "vertical_kols 超时 (15s)"
+      "id": "announcements",
+      "name": "上市公司公告与互动易",
+      "error": "announcements 超时 (15s)"
     },
     {
-      "id": "stock_popularity",
-      "name": "雪球/东财人气热股榜",
-      "error": "东财与雪球人气榜均抓取失败"
+      "id": "vertical_kols",
+      "name": "头部财经自媒体与公众号",
+      "error": "垂直财经自媒体/RSS 全部失败: AkShare 均未找到或返回空数据: ['stock_info_cjzc_em', 'stock_info_global_em']"
     }
   ],
   "source_counts": {
-    "official_newspapers": 18,
+    "official_newspapers": 16,
     "finance_wires": 20,
-    "announcements": 60,
+    "announcements": 0,
     "vertical_kols": 0,
-    "stock_popularity": 0,
+    "stock_popularity": 30,
     "social_hotsearch": 40
   },
   "watchlist_share_url": "https://docs.qq.com/sheet/替换为你的共享自选表链接",

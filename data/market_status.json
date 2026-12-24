@@ -18,21 +18,15 @@
   "market_turnover_yi_cny": null,
   "min_turnover_yi_cny": 8000.0,
   "advice": "指数数据暂不可用，自动上调发布门槛。",
-  "updated_at": "2026-12-24 23:12:14",
+  "updated_at": "2026-12-25 03:20:56",
   "is_trading_day": true,
   "holiday_brief": "",
-  "degraded_sources": [
-    {
-      "id": "announcements",
-      "name": "上市公司公告与互动易",
-      "error": "announcements 超时 (15s)"
-    }
-  ],
+  "degraded_sources": [],
   "source_counts": {
     "official_newspapers": 18,
     "finance_wires": 20,
-    "announcements": 0,
-    "vertical_kols": 15,
+    "announcements": 60,
+    "vertical_kols": 6,
     "stock_popularity": 30,
     "social_hotsearch": 40
   },
